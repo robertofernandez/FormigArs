@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FormigArs · Roadmap</title><style>
+:root{color-scheme:light;--ink:#22352f;--accent:#276d5a;--muted:#65756e;
+--line:#dce6e1;--paper:#f4f7f4}
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;margin:0;
+background:var(--paper);color:var(--ink)}main{max-width:1040px;margin:auto;padding:40px 24px 70px}
+h1{font-size:clamp(2rem,6vw,3.2rem);letter-spacing:-.05em;line-height:1.1}
+h2{font-size:1.35rem;line-height:1.3;border-top:1px solid var(--line);padding-top:1.2em;margin-top:2em}
+p,li{max-width:85ch}li{margin:.4em 0}li:last-child{color:var(--accent)}
+table{border-collapse:collapse;width:100%;background:white;border:1px solid var(--line)}
+th,td{text-align:left;padding:.65em .8em;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#e0ede6;color:#214b3a}td:first-child{font-weight:700;color:var(--accent)}
+.table-wrap{overflow:auto}a{color:var(--accent)}footer{margin-top:3em;font-size:.9em;color:var(--muted)}
+@media(max-width:640px){main{padding:22px 14px}th,td{padding:.5em}.table-wrap{font-size:.85rem}}
+@media print{body{background:white}main{padding:0}h2{break-after:avoid}table{break-inside:avoid}}
+</style></head><body><main><h1>Roadmap de FormigArs</h1>
+<p>Documento vivo · versión inicial · 29/12/2026</p>
+<p>Todas las épicas y sus historias están pendientes. Los criterios son una propuesta inicial de planificación y deberán refinarse antes de implementarse.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Épica</th>
+<th>Objetivo</th>
+<th>Dependencias</th>
+<th>Estado</th>
+</tr></thead><tbody>
+<tr><td>E00</td><td>Fundación y validación técnica</td><td>—</td><td>Pendiente</td></tr>
+<tr><td>E01</td><td>Espacio de dibujo</td><td>E00</td><td>Pendiente</td></tr>
+<tr><td>E02</td><td>Motor de curvas</td><td>E00, E01</td><td>Pendiente</td></tr>
+<tr><td>E03</td><td>Edición geométrica</td><td>E02</td><td>Pendiente</td></tr>
+<tr><td>E04</td><td>Regiones y capas</td><td>E03</td><td>Pendiente</td></tr>
+<tr><td>E05</td><td>Persistencia nativa</td><td>E04</td><td>Pendiente</td></tr>
+<tr><td>E06</td><td>Exportación de imágenes</td><td>E04, E05</td><td>Pendiente</td></tr>
+<tr><td>E07</td><td>Grabación y video</td><td>E03, E05, E06</td><td>Pendiente</td></tr>
+<tr><td>E08</td><td>Release libre</td><td>E00–E07</td><td>Pendiente</td></tr>
+</tbody></table></div>
+<h2>E00 — Fundación y validación técnica</h2>
+<ul>
+<li>E00-S01: configurar Git, pyproject, uv.lock, estructura mínima, tests, Ruff y CI.</li>
+<li>E00-S02: laboratorio matemático reproducible con recta, Bézier y spline, muestras sintéticas y métricas.</li>
+<li>E00-S03: PoC de lienzo PySide6, dibujo continuo, zoom/pan y ajuste asíncrono.</li>
+<li>E00-S04: benchmark, hardware de referencia, mediciones de latencia, stress fixtures y decisión de backend.</li>
+<li>E00-S05: prueba de empaquetado autónomo en Windows; inventario de licencias y estrategia multiplataforma.</li>
+<li>Salida: entorno reproducible, prueba de concepto ejecutable con evidencias y ADR refinados; no un editor completo.</li>
+</ul>
+<h2>E01 — Espacio de dibujo</h2>
+<ul>
+<li>E01-S01: lienzo, coordenadas de documento, zoom y pan.</li>
+<li>E01-S02: importar referencia, posición/escala, opacidad, bloqueo y ocultación.</li>
+<li>E01-S03: captura de gesto y previsualización fluida; puntos y tiempos originales.</li>
+<li>E01-S04: arquitectura básica de herramientas, comandos, identidad y pruebas GUI.</li>
+<li>Salida: trazar sobre referencias sin bloquear el hilo de interfaz.</li>
+</ul>
+<h2>E02 — Motor de curvas</h2>
+<ul>
+<li>E02-S01: contratos e implementación de rectas, Bézier cuadrática y cúbica con extremos fijados.</li>
+<li>E02-S02: ajustes de splines, polinomios paramétricos y evaluación de arcos.</li>
+<li>E02-S03: regularización, restricciones, métricas comparables, manejo de degeneración.</li>
+<li>E02-S04: candidatos asíncronos, explorador de parámetros, aceptar/cancelar y descarte obsoleto.</li>
+<li>Salida: el usuario elige y modifica una curva válida sin perder el trazo original.</li>
+</ul>
+<h2>E03 — Edición geométrica</h2>
+<ul>
+<li>E03-S01: vértices y bordes reutilizables, snapping y selección previa de extremos.</li>
+<li>E03-S02: selección intermedia, división de bordes y restricciones de unión.</li>
+<li>E03-S03: edición de parámetros y geometría, detección de conflictos y undo/redo.</li>
+<li>E03-S04: shortcuts configurables y flujos de selección accesibles.</li>
+<li>Salida: contorno compuesto con topología consistente, vértices compartidos y acciones reversibles.</li>
+</ul>
+<h2>E04 — Regiones y capas</h2>
+<ul>
+<li>E04-S01: límites sin trazo, ciclos cerrados y validación de regiones.</li>
+<li>E04-S02: estilos de relleno, outline y orden interno por capa.</li>
+<li>E04-S03: crear, duplicar, eliminar, reordenar, renombrar, bloquear y ocultar capas.</li>
+<li>E04-S04: demo de asset de videojuego con regiones, referencias y composición.</li>
+<li>Salida: ilustración completa, sin bordes invisibles renderizados indebidamente ni relaciones rotas.</li>
+</ul>
+<h2>E05 — Persistencia nativa</h2>
+<ul>
+<li>E05-S01: aprobar formato XML, contenedor, versión y esquema.</li>
+<li>E05-S02: guardar/abrir documento, curvas, muestras, estilos y referencias.</li>
+<li>E05-S03: round-trip, validación semántica, archivos malformados y recuperación ante fallo.</li>
+<li>Salida: reconstrucción fiel de documentos editables, sin pérdida silenciosa.</li>
+</ul>
+<h2>E06 — Exportación de imágenes</h2>
+<ul>
+<li>E06-S01: render offscreen y exportación PNG, transparencia y resolución.</li>
+<li>E06-S02: SVG exacto cuando corresponda y aproximación adaptativa con tolerancia.</li>
+<li>E06-S03: QA de rellenos, outline, capas, selección de contenido y resolución.</li>
+<li>Salida: assets utilizables en producción 2D sin referencias por defecto.</li>
+</ul>
+<h2>E07 — Grabación y video</h2>
+<ul>
+<li>E07-S01: estado inicial, grabar/detener y registro versionado de operaciones.</li>
+<li>E07-S02: timeline, reproducción sin referencia y control temporal.</li>
+<li>E07-S03: exportación MP4 mediante frames offscreen y FFmpeg.</li>
+<li>E07-S04: guardar/reabrir grabación; QA de undo, cancelación y secuencia reproducible.</li>
+<li>Salida: video exportable que muestra la confección del dibujo, sin depender de grabar la pantalla.</li>
+</ul>
+<h2>E08 — Primera distribución libre</h2>
+<ul>
+<li>E08-S01: manual, ejemplos autorizados, identidad visual, accesibilidad y onboarding.</li>
+<li>E08-S02: empaquetado multiplataforma según soporte real; smoke tests, licencias y manifiestos.</li>
+<li>E08-S03: beta pública, correcciones, release gratuita con fuente correspondiente.</li>
+<li>Salida: release V1 reproducible, instalable, documentada y gratuita. Publicar Linux/macOS cuando hayan pasado QA; no anunciar soporte sin prueba.</li>
+</ul>
+<h2>Decisiones abiertas</h2>
+<ul>
+<li>Versión de Python, backend gráfico definitivo, formatos de empaquetado y alcance de plataformas para la primera publicación.</li>
+<li>Familias exactas, parametrización, scoring, restricciones y continuidad.</li>
+<li>Selección de sectores, intersecciones, huecos, propiedad de vértices y reglas al moverlos.</li>
+<li>Formato ZIP, extensión, XSD y versión de archivos.</li>
+<li>Semántica de grabación, modos de reproducción, codecs y opciones de video.</li>
+<li>Logo de hormiga, paleta e identidad final. Confirmar GPL-3.0-only frente a GPL-3.0-or-later.</li>
+</ul>
+<h2>Evolución posterior</h2>
+<p>Simetría, herramientas geométricas, detección de bordes, degradados/texturas, reutilización de símbolos, spritesheets y animación. Evaluar distribución paga únicamente si la adopción lo justifica.</p><footer>Fuente: <a href="roadmap.md">roadmap.md</a>. Regenerar con python tools/render_roadmap.py desde la raíz del repositorio.</footer></main></body></html>
