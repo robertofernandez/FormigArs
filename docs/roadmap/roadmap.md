@@ -1,12 +1,12 @@
 # Roadmap de FormigArs
 
-Documento vivo · versión inicial · 29/12/2026
+Documento vivo · actualizado el 30/12/2026
 
-Todas las épicas y sus historias están pendientes. Los criterios son una propuesta inicial de planificación y deberán refinarse antes de implementarse.
+E00 cuenta con una prueba de concepto y verificaciones locales en Windows. Los criterios de las historias posteriores se refinarán antes de implementarlas.
 
 | Épica | Objetivo | Dependencias | Estado |
 |---|---|---|---|
-| E00 | Fundación y validación técnica | — | Pendiente |
+| E00 | Fundación y validación técnica | — | En validación |
 | E01 | Espacio de dibujo | E00 | Pendiente |
 | E02 | Motor de curvas | E00, E01 | Pendiente |
 | E03 | Edición geométrica | E02 | Pendiente |
@@ -17,11 +17,11 @@ Todas las épicas y sus historias están pendientes. Los criterios son una propu
 | E08 | Release libre | E00–E07 | Pendiente |
 
 ## E00 — Fundación y validación técnica
-- E00-S01: configurar Git, pyproject, uv.lock, estructura mínima, tests, Ruff y CI.
-- E00-S02: laboratorio matemático reproducible con recta, Bézier y spline, muestras sintéticas y métricas.
-- E00-S03: PoC de lienzo PySide6, dibujo continuo, zoom/pan y ajuste asíncrono.
-- E00-S04: benchmark, hardware de referencia, mediciones de latencia, stress fixtures y decisión de backend.
-- E00-S05: prueba de empaquetado autónomo en Windows; inventario de licencias y estrategia multiplataforma.
+- E00-S01 · En validación. Entorno local reproducible con Python 3.12, uv.lock, estructura src, pytest, Ruff, mypy y build de Python verificados en Windows. Workflow de GitHub Actions configurado, primera ejecución remota pendiente. Guía de configuración en docs/setup.html.
+- E00-S02 · Completada. Laboratorio ejecutado con recta, Bézier cúbica y spline, muestras sintéticas deterministas y registro de error y tiempo. Depende del entorno de S01.
+- E00-S03 · Completada para la PoC en Windows. Dibujo, zoom, desplazamiento, ajuste asíncrono y descarte de resultados obsoletos verificados. Usa el motor puro de S02 y conserva las muestras capturadas.
+- E00-S04 · En validación. Benchmark reproducible sobre escena de estrés, con medidas internas de captura, pintura y ajuste. Depende de S03. Mantener Qt Widgets/QGraphicsView en la siguiente iteración experimental según la evidencia registrada en docs/roadmap/e00-evidence.md.
+- E00-S05 · En validación. Empaquetado experimental en Windows con PyInstaller y revisión inicial de componentes y licencias. Depende de S03 y de la evaluación técnica de S04. Queda por probar en una máquina limpia.
 - Salida: entorno reproducible, prueba de concepto ejecutable con evidencias y ADR refinados; no un editor completo.
 
 ## E01 — Espacio de dibujo
@@ -78,7 +78,7 @@ Todas las épicas y sus historias están pendientes. Los criterios son una propu
 - Salida: release V1 reproducible, instalable, documentada y gratuita. Publicar Linux/macOS cuando hayan pasado QA; no anunciar soporte sin prueba.
 
 ## Decisiones abiertas
-- Versión de Python, backend gráfico definitivo, formatos de empaquetado y alcance de plataformas para la primera publicación.
+- Backend gráfico definitivo, formatos de empaquetado y alcance de plataformas para la primera publicación.
 - Familias exactas, parametrización, scoring, restricciones y continuidad.
 - Selección de sectores, intersecciones, huecos, propiedad de vértices y reglas al moverlos.
 - Formato ZIP, extensión, XSD y versión de archivos.

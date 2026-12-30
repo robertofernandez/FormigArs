@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preparar el entorno de FormigArs</title>
+  <style>
+    body { margin: 0 auto; padding: 1.5rem; max-width: 52rem; font: 1rem/1.65 system-ui, sans-serif; }
+    pre { overflow: auto; padding: .75rem 1rem; border: 1px solid #888; border-radius: .35rem; }
+    h2 { margin-top: 2rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Preparar el entorno de FormigArs</h1>
+  <p>Guía de desarrollo de E00. La PoC se valida primero en Windows de 64 bits. Linux, WSL2 y macOS son objetivos de portabilidad, con validación pendiente.</p>
+  <p>Se requiere Git, uv, Python 3.12 y acceso a los servidores de GitHub, Astral y PyPI durante la instalación. La CI usa uv 0.13.8 y el lockfile del repositorio. El gestor uv instala Python y crea <code>.venv</code> durante la primera sincronización.</p>
+
+  <h2>Windows</h2>
+  <p>Instalá PowerShell 7 y Git desde una terminal con WinGet. Si WinGet no está disponible, usá los instaladores oficiales. Git y PowerShell deben quedar en el <code>PATH</code>.</p>
+  <pre><code>winget install --id Microsoft.PowerShell --exact --source winget
+winget install --id Git.Git --exact --source winget</code></pre>
+  <p>Reabrí la terminal y elegí el perfil <strong>PowerShell</strong> de Windows Terminal, o ejecutá <code>pwsh</code>. Verificá que <code>$PSVersionTable.PSVersion</code> muestre la versión 7. Si un comando nativo muestra texto con caracteres incorrectos, configurá la sesión en UTF-8. Podés agregar estas líneas a <code>$PROFILE</code> si necesitás conservarlas.</p>
+  <pre><code>[Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [Console]::OutputEncoding</code></pre>
+  <p>Instalá la versión de uv usada por CI con el instalador oficial y abrí una terminal nueva para cargar el <code>PATH</code>.</p>
+  <pre><code>irm https://astral.sh/uv/0.13.8/install.ps1 | iex</code></pre>
+  <p>Fuentes oficiales. <a href="https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows">Instalación de PowerShell</a> · <a href="https://git-scm.com/install/windows">Git para Windows</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">Instalación de uv</a>.</p>
+
+  <h2>Linux</h2>
+  <p>Instalá Git, curl y los certificados TLS con el gestor de tu distribución. Para ejecutar el lienzo en un escritorio Debian o Ubuntu, instalá también las bibliotecas que requiere el backend de Qt. Ajustá los nombres de paquetes para otras distribuciones.</p>
+  <pre><code>sudo apt update
+sudo apt install git curl ca-certificates libegl1 libgl1 libdbus-1-3 libxkbcommon-x11-0 libxcb-cursor0
+curl -LsSf https://astral.sh/uv/0.13.8/install.sh | sh</code></pre>
+  <p>Abrí una terminal nueva. Si <code>locale charmap</code> no indica UTF-8, elegí una locale UTF-8 ofrecida por <code>locale -a</code> o configurala con las herramientas de tu distribución. <a href="https://doc.qt.io/qt-6/linux-requirements.html">Requisitos de Qt en Linux</a>.</p>
+
+  <h2>WSL2</h2>
+  <p>En una PowerShell con privilegios de administrador ejecutá <code>wsl --install -d Ubuntu</code> y reiniciá cuando Windows lo pida. Para una instalación existente, comprobá con <code>wsl -l -v</code> que Ubuntu esté en WSL2 y ejecutá <code>wsl --update</code> si necesitás WSLg. Dentro de Ubuntu seguí la sección de Linux y cloná en tu directorio personal de Linux, por ejemplo <code>~/src</code>. Cada entorno necesita su propia <code>.venv</code>. <a href="https://learn.microsoft.com/windows/wsl/tutorials/gui-apps">Requisitos de WSLg y aplicaciones gráficas</a>.</p>
+
+  <h2>macOS</h2>
+  <p>Instalá las herramientas de línea de comandos de Xcode si Git todavía no está disponible. En Apple Silicon usá una terminal nativa y comprobá que <code>uname -m</code> indique <code>arm64</code>. En Intel debe indicar <code>x86_64</code>.</p>
+  <pre><code>xcode-select --install
+curl -LsSf https://astral.sh/uv/0.13.8/install.sh | sh</code></pre>
+  <p>Reabrí Terminal para cargar el <code>PATH</code>. Comprobá que <code>locale charmap</code> indique UTF-8. <a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools">Herramientas de Apple</a>.</p>
+
+  <h2>Clonar y sincronizar</h2>
+  <p>Desde una terminal de la plataforma elegida, ejecutá estos comandos. Si ya tenés el repositorio, empezá en su directorio raíz y reutilizá la <code>.venv</code> existente con Python 3.12.</p>
+  <pre><code>git --version
+uv --version
+git clone https://github.com/robertofernandez/FormigArs.git
+cd FormigArs
+uv python install 3.12
+uv sync --locked
+uv run --locked python --version</code></pre>
+  <p>Para reconstruir el entorno en otra máquina, repetí <code>uv python install 3.12</code> y <code>uv sync --locked</code> en la copia del repositorio. <code>uv run</code> usa el entorno del proyecto sin necesidad de activarlo. Para instalar el conjunto de producción usá <code>uv sync --locked --no-default-groups</code>. <a href="https://docs.astral.sh/uv/guides/install-python/">Instalación de Python con uv</a>.</p>
+
+  <h2>Ejecutar la PoC y los controles</h2>
+  <pre><code>uv run --locked python -m formigars
+uv run --locked python -m formigars --smoke
+uv run --locked pytest
+uv run --locked mypy
+uv run --locked ruff check src tests experiments tools/benchmark_canvas.py
+uv run --locked ruff format --check src tests experiments tools/benchmark_canvas.py
+uv build</code></pre>
+  <p>En el lienzo, arrastrá con el botón principal para dibujar, usá la rueda para hacer zoom y arrastrá con el botón medio para desplazar la vista. Escape cierra la ventana. La línea turquesa muestra el ajuste de Bézier al soltar el botón principal.</p>
+  <p>Para verificar sin una pantalla, usá <code>$env:QT_QPA_PLATFORM = 'offscreen'</code> en PowerShell o <code>export QT_QPA_PLATFORM=offscreen</code> en Linux, WSL2 y macOS. Volvé a una terminal sin esa variable para ver la ventana o medir con el backend nativo. Las pruebas del motor puro pueden ejecutarse con <code>uv run --locked pytest -p no:pytest-qt tests/unit</code>.</p>
+  <pre><code>uv run --locked python experiments/curve_fitting/compare.py
+uv run --locked --group lab jupyter lab experiments/curve_fitting/comparison.ipynb
+uv run --locked python tools/benchmark_canvas.py</code></pre>
+
+  <h2>Construir el ejecutable experimental de Windows</h2>
+  <p>Desde PowerShell, usá un entorno aislado para que PyInstaller evalúe solo las dependencias de producción y empaquetado.</p>
+  <pre><code>$env:UV_PROJECT_ENVIRONMENT = 'build/packaging-env'
+uv sync --locked --no-default-groups --group packaging
+uv run --locked --no-sync python -m PyInstaller --noconfirm --onedir --windowed --name FormigArs-PoC --workpath build/windows --distpath dist/windows --specpath build/windows --paths src src/formigars/__main__.py
+Remove-Item Env:UV_PROJECT_ENVIRONMENT</code></pre>
+  <p>El ejecutable queda en <code>dist/windows/FormigArs-PoC</code> junto con sus bibliotecas. Mantené unido el directorio. El smoke test, los resultados de rendimiento y la revisión inicial de licencias están en la <a href="roadmap/e00-evidence.md">evidencia de E00</a>.</p>
+
+  <h2>Problemas frecuentes</h2>
+  <dl>
+    <dt>La terminal no encuentra <code>pwsh</code>, <code>git</code> o <code>uv</code></dt>
+    <dd>Abrí una terminal nueva. Revisá con <code>Get-Command</code> o <code>command -v</code> si el ejecutable está en el <code>PATH</code>.</dd>
+    <dt>El lockfile está desactualizado o falta</dt>
+    <dd>Comprobá con <code>git status --short</code> que el <code>pyproject.toml</code> y el lockfile pertenezcan al mismo cambio. Si estás modificando las dependencias deliberadamente, ejecutá <code>uv lock</code> y revisá ambos archivos juntos.</dd>
+    <dt>uv no puede escribir en su caché</dt>
+    <dd>Elegí un directorio con permisos de escritura usando <code>--cache-dir</code>. En un entorno de pruebas restringido, usá <code>--offline</code> si la caché ya contiene las dependencias.</dd>
+    <dt>Qt no encuentra un servidor gráfico o no carga su plugin</dt>
+    <dd>Revisá la sesión gráfica, WSLg y las bibliotecas de Linux. Para diagnosticar el plugin usá <code>QT_DEBUG_PLUGINS=1</code> como variable de entorno. Para pruebas automatizadas usá <code>QT_QPA_PLATFORM=offscreen</code>.</dd>
+    <dt>El intérprete tiene una versión o arquitectura inesperada</dt>
+    <dd>Comprobá <code>uv python list --only-installed</code> y <code>uv run --locked python --version</code>. Usá Python 3.12 de la arquitectura del sistema y una copia nueva del entorno para otra plataforma.</dd>
+  </dl>
+  <p><a href="roadmap/index.html">Roadmap de FormigArs</a></p>
+</main>
+</body>
+</html>

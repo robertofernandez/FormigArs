@@ -17,6 +17,8 @@ En distribuciones binarias, conservar avisos y licencias y cumplir los requisito
 - Considerar firma de Windows y firma/notarización de macOS, compatibilidad de Linux y análisis de dependencias nativas.
 - Steam/itch.io, SDK y monetización quedan fuera de V1. Reevaluar adopción, costos y condiciones de distribución si se decide avanzar. No introducir DRM ni dependencias de tienda como requisito técnico.
 
+La [evidencia de E00](roadmap/e00-evidence.md#empaquetado-de-windows-s05) registra el smoke test y el inventario inicial del artefacto experimental de Windows.
+
 ## Revisión antes de distribuir
 
 | Componente | Acción |

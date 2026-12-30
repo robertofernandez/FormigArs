@@ -6,16 +6,16 @@ Estado: stack principal acordado; diseño e implementación sujetos a validació
 
 | Aspecto | Selección / estrategia |
 |---|---|
-| Lenguaje | Python; versión compatible con dependencias a fijar en E00 |
-| Entorno | uv, pyproject.toml y uv.lock |
-| GUI | PySide6 / Qt 6; comenzar con Qt Widgets y evaluar QGraphicsView/QGraphicsScene |
+| Lenguaje | Python 3.12 para E00 |
+| Entorno | uv, pyproject.toml, uv.lock y setuptools |
+| GUI | PySide6-Essentials / Qt 6; PoC con Qt Widgets y QGraphicsView/QGraphicsScene |
 | Renderizado | QPainter, QPainterPath, QImage; backend reemplazable |
 | Matemática | NumPy, SciPy |
 | Geometría avanzada | Shapely/GEOS como candidato, no dependencia obligatoria inicial |
 | XML | ElementTree o lxml, validación XSD posterior |
 | Video | FFmpeg externo, con configuración/licencias revisadas |
 | Experimentos | JupyterLab, Matplotlib |
-| Tests | pytest y pytest-qt; Ruff y tipado estático |
+| Tests | pytest y pytest-qt; Ruff y mypy |
 | Packaging | evaluar pyside6-deploy/Nuitka y PyInstaller |
 | CI | GitHub Actions; pruebas por plataforma y artefactos verificables |
 | Optimización futura | profiling primero; vectorización, cachés, workers y, si se justifica, C++ con pybind11 |

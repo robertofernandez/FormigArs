@@ -14,15 +14,15 @@ th{background:#e0ede6;color:#214b3a}td:first-child{font-weight:700;color:var(--a
 @media(max-width:640px){main{padding:22px 14px}th,td{padding:.5em}.table-wrap{font-size:.85rem}}
 @media print{body{background:white}main{padding:0}h2{break-after:avoid}table{break-inside:avoid}}
 </style></head><body><main><h1>Roadmap de FormigArs</h1>
-<p>Documento vivo · versión inicial · 29/12/2026</p>
-<p>Todas las épicas y sus historias están pendientes. Los criterios son una propuesta inicial de planificación y deberán refinarse antes de implementarse.</p>
+<p>Documento vivo · actualizado el 30/12/2026</p>
+<p>E00 cuenta con una prueba de concepto y verificaciones locales en Windows. Los criterios de las historias posteriores se refinarán antes de implementarlas.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Épica</th>
 <th>Objetivo</th>
 <th>Dependencias</th>
 <th>Estado</th>
 </tr></thead><tbody>
-<tr><td>E00</td><td>Fundación y validación técnica</td><td>—</td><td>Pendiente</td></tr>
+<tr><td>E00</td><td>Fundación y validación técnica</td><td>—</td><td>En validación</td></tr>
 <tr><td>E01</td><td>Espacio de dibujo</td><td>E00</td><td>Pendiente</td></tr>
 <tr><td>E02</td><td>Motor de curvas</td><td>E00, E01</td><td>Pendiente</td></tr>
 <tr><td>E03</td><td>Edición geométrica</td><td>E02</td><td>Pendiente</td></tr>
@@ -34,11 +34,11 @@ th{background:#e0ede6;color:#214b3a}td:first-child{font-weight:700;color:var(--a
 </tbody></table></div>
 <h2>E00 — Fundación y validación técnica</h2>
 <ul>
-<li>E00-S01: configurar Git, pyproject, uv.lock, estructura mínima, tests, Ruff y CI.</li>
-<li>E00-S02: laboratorio matemático reproducible con recta, Bézier y spline, muestras sintéticas y métricas.</li>
-<li>E00-S03: PoC de lienzo PySide6, dibujo continuo, zoom/pan y ajuste asíncrono.</li>
-<li>E00-S04: benchmark, hardware de referencia, mediciones de latencia, stress fixtures y decisión de backend.</li>
-<li>E00-S05: prueba de empaquetado autónomo en Windows; inventario de licencias y estrategia multiplataforma.</li>
+<li>E00-S01 · En validación. Entorno local reproducible con Python 3.12, uv.lock, estructura src, pytest, Ruff, mypy y build de Python verificados en Windows. Workflow de GitHub Actions configurado, primera ejecución remota pendiente. Guía de configuración en docs/setup.html.</li>
+<li>E00-S02 · Completada. Laboratorio ejecutado con recta, Bézier cúbica y spline, muestras sintéticas deterministas y registro de error y tiempo. Depende del entorno de S01.</li>
+<li>E00-S03 · Completada para la PoC en Windows. Dibujo, zoom, desplazamiento, ajuste asíncrono y descarte de resultados obsoletos verificados. Usa el motor puro de S02 y conserva las muestras capturadas.</li>
+<li>E00-S04 · En validación. Benchmark reproducible sobre escena de estrés, con medidas internas de captura, pintura y ajuste. Depende de S03. Mantener Qt Widgets/QGraphicsView en la siguiente iteración experimental según la evidencia registrada en docs/roadmap/e00-evidence.md.</li>
+<li>E00-S05 · En validación. Empaquetado experimental en Windows con PyInstaller y revisión inicial de componentes y licencias. Depende de S03 y de la evaluación técnica de S04. Queda por probar en una máquina limpia.</li>
 <li>Salida: entorno reproducible, prueba de concepto ejecutable con evidencias y ADR refinados; no un editor completo.</li>
 </ul>
 <h2>E01 — Espacio de dibujo</h2>
@@ -104,7 +104,7 @@ th{background:#e0ede6;color:#214b3a}td:first-child{font-weight:700;color:var(--a
 </ul>
 <h2>Decisiones abiertas</h2>
 <ul>
-<li>Versión de Python, backend gráfico definitivo, formatos de empaquetado y alcance de plataformas para la primera publicación.</li>
+<li>Backend gráfico definitivo, formatos de empaquetado y alcance de plataformas para la primera publicación.</li>
 <li>Familias exactas, parametrización, scoring, restricciones y continuidad.</li>
 <li>Selección de sectores, intersecciones, huecos, propiedad de vértices y reglas al moverlos.</li>
 <li>Formato ZIP, extensión, XSD y versión de archivos.</li>
