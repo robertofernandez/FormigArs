@@ -2,12 +2,12 @@
 
 Documento vivo · actualizado el 30/12/2026
 
-E00 cuenta con una prueba de concepto y verificaciones locales en Windows. Los criterios de las historias posteriores se refinarán antes de implementarlas.
+El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia de E00 conserva el alcance de las verificaciones registradas.
 
 | Épica | Objetivo | Dependencias | Estado |
 |---|---|---|---|
-| E00 | Fundación y validación técnica | — | En validación |
-| E01 | Espacio de dibujo | E00 | Pendiente |
+| E00 | Fundación y validación técnica | — | Validada para iniciar E01 |
+| E01 | Espacio de dibujo | E00 | En curso |
 | E02 | Motor de curvas | E00, E01 | Pendiente |
 | E03 | Edición geométrica | E02 | Pendiente |
 | E04 | Regiones y capas | E03 | Pendiente |
@@ -25,7 +25,7 @@ E00 cuenta con una prueba de concepto y verificaciones locales en Windows. Los c
 - Salida: entorno reproducible, prueba de concepto ejecutable con evidencias y ADR refinados; no un editor completo.
 
 ## E01 — Espacio de dibujo
-- E01-S01: lienzo, coordenadas de documento, zoom y pan.
+- E01-S01 · Completada en Windows. Lienzo de documento con origen estable, captura de coordenadas fraccionarias, zoom bajo el puntero y desplazamiento con botón medio. Las pruebas verifican que la navegación conserva las muestras y la geometría de los trazos. Smoke test y benchmark nativos registrados en docs/architecture.md. El zoom de la escena de estrés supera el presupuesto de rendimiento propuesto.
 - E01-S02: importar referencia, posición/escala, opacidad, bloqueo y ocultación.
 - E01-S03: captura de gesto y previsualización fluida; puntos y tiempos originales.
 - E01-S04: arquitectura básica de herramientas, comandos, identidad y pruebas GUI.

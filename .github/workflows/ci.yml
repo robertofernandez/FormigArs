@@ -1,0 +1,38 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTEST_QT_API: pyside6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.8"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check src tests experiments tools/benchmark_canvas.py
+      - run: uv run --locked ruff format --check src tests experiments tools/benchmark_canvas.py
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest
+      - run: uv run --locked python -m formigars --smoke
+      - run: uv build
+      - if: runner.os == 'Windows'
+        run: |
+          uv sync --locked --no-default-groups --group packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv run --locked --no-sync python -m PyInstaller --noconfirm --onedir --windowed --name FormigArs-PoC --workpath build/windows --distpath dist/windows --specpath build/windows --paths src src/formigars/__main__.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          $process = Start-Process -FilePath ./dist/windows/FormigArs-PoC/FormigArs-PoC.exe -ArgumentList '--smoke' -WindowStyle Hidden -Wait -PassThru
+          exit $process.ExitCode

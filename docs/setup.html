@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>Preparar el entorno de FormigArs</h1>
-  <p>Guía de desarrollo de E00. La PoC se valida primero en Windows de 64 bits. Linux, WSL2 y macOS son objetivos de portabilidad, con validación pendiente.</p>
+  <p>Guía de desarrollo de FormigArs. El lienzo se valida primero en Windows de 64 bits. Linux, WSL2 y macOS son objetivos de portabilidad, con validación pendiente.</p>
   <p>Se requiere Git, uv, Python 3.12 y acceso a los servidores de GitHub, Astral y PyPI durante la instalación. La CI usa uv 0.13.8 y el lockfile del repositorio. El gestor uv instala Python y crea <code>.venv</code> durante la primera sincronización.</p>
 
   <h2>Windows</h2>
@@ -55,7 +55,7 @@ uv sync --locked
 uv run --locked python --version</code></pre>
   <p>Para reconstruir el entorno en otra máquina, repetí <code>uv python install 3.12</code> y <code>uv sync --locked</code> en la copia del repositorio. <code>uv run</code> usa el entorno del proyecto sin necesidad de activarlo. Para instalar el conjunto de producción usá <code>uv sync --locked --no-default-groups</code>. <a href="https://docs.astral.sh/uv/guides/install-python/">Instalación de Python con uv</a>.</p>
 
-  <h2>Ejecutar la PoC y los controles</h2>
+  <h2>Ejecutar el lienzo y los controles</h2>
   <pre><code>uv run --locked python -m formigars
 uv run --locked python -m formigars --smoke
 uv run --locked pytest
@@ -63,7 +63,7 @@ uv run --locked mypy
 uv run --locked ruff check src tests experiments tools/benchmark_canvas.py
 uv run --locked ruff format --check src tests experiments tools/benchmark_canvas.py
 uv build</code></pre>
-  <p>En el lienzo, arrastrá con el botón principal para dibujar, usá la rueda para hacer zoom y arrastrá con el botón medio para desplazar la vista. Escape cierra la ventana. La línea turquesa muestra el ajuste de Bézier al soltar el botón principal.</p>
+  <p>El área clara marca el lienzo de 800 × 600 unidades. Arrastrá con el botón principal para dibujar, usá la rueda para hacer zoom bajo el puntero y arrastrá con el botón medio para desplazar la vista. Escape cierra la ventana. La línea turquesa muestra el ajuste de Bézier al soltar el botón principal.</p>
   <p>Para verificar sin una pantalla, usá <code>$env:QT_QPA_PLATFORM = 'offscreen'</code> en PowerShell o <code>export QT_QPA_PLATFORM=offscreen</code> en Linux, WSL2 y macOS. Volvé a una terminal sin esa variable para ver la ventana o medir con el backend nativo. Las pruebas del motor puro pueden ejecutarse con <code>uv run --locked pytest -p no:pytest-qt tests/unit</code>.</p>
   <pre><code>uv run --locked python experiments/curve_fitting/compare.py
 uv run --locked --group lab jupyter lab experiments/curve_fitting/comparison.ipynb

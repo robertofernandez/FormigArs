@@ -46,6 +46,10 @@ No se requiere crear directorios vacíos anticipadamente. El dominio, motor mate
 
 ## Topología y dibujo
 
+En E01-S01, el lienzo inicial mide 800 × 600 unidades de documento y tiene origen arriba a la izquierda, con X creciente hacia la derecha e Y hacia abajo. QGraphicsScene usa esas mismas coordenadas. El viewport aplica el desplazamiento y el zoom, y las posiciones del puntero se convierten mediante la transformación inversa antes de capturar un punto. La conversión conserva las fracciones de unidad.
+
+El lienzo visible funciona como referencia de los límites del documento. El zoom va de 12,5 % a 800 % y se centra en la posición del puntero dentro del margen de navegación y de la resolución de las barras de desplazamiento de Qt. El tamaño inicial es un valor del editor. Las reglas de recorte y exportación se definirán en sus historias correspondientes.
+
 Usar un grafo geométrico por documento o capa (alcance exacto pendiente). Cada borde conecta vértices; cada región referencia aristas orientadas. Si dos regiones comparten un borde, se modifica una sola definición geométrica. Las capas se componen desde abajo hacia arriba; primero contenido/rellenos y después outline de la misma capa. Un límite de relleno no genera línea visible; evaluar costuras por antialiasing entre regiones contiguas.
 
 Las curvas se almacenan matemáticamente y generan primitivas gráficas o aproximaciones a demanda. La discretización es una representación derivada con tolerancia explícita y caché invalidable por versión de geometría y resolución. Evitar un objeto Qt por muestra; agrupar geometrías cuando reduzca overhead.
@@ -85,6 +89,16 @@ PNG mediante QImage/render offscreen. SVG con exportador propio: usar primitivas
 | Exportación inicial | PNG 4096×4096; video a fps/resolución configurables |
 
 Los valores no son benchmarks ni garantías. E00/E01 fijarán hardware, sistema, escala de zoom, tipos de curvas, puntos por gesto, número de repeticiones y metodología; registrar p50/p95/p99, frames lentos y memoria. Probar en build real, no solo modo headless. Distinguir procesamiento interno, presentación y latencia total. Antes de migrar a C++ medir dónde ocurre el cuello de botella.
+
+En E01-S01 se ejecutó `python tools/benchmark_canvas.py` con Qt nativo de Windows sobre el [equipo de E00](roadmap/e00-evidence.md#benchmark-de-lienzo-s04). Se mantuvo la escena de 20 capas, 10 000 segmentos y una referencia de 4096 × 4096 con viewport de 941 × 621 y escala de dispositivo 1. El desplazamiento alternó 20 píxeles y el zoom alternó 1× y 1,2× bajo un puntero fijo.
+
+| Evento hasta fin de pintura síncrona | p50 (ms) | p95 (ms) | p99 (ms) | Muestras sobre 16,67 ms |
+|---|---:|---:|---:|---:|
+| Dibujo | 1,769 | 2,938 | 3,687 | 0 / 1990 |
+| Desplazamiento | 2,264 | 3,565 | 3,848 | 0 / 100 |
+| Zoom | 11,868 | 20,940 | 22,398 | 50 / 100 |
+
+El zoom de la escena de estrés excedió el presupuesto propuesto en la mitad de las muestras. Este control cubre procesamiento y pintura interna en la máquina de referencia. La cadencia y la latencia de presentación quedan pendientes. El smoke test nativo pasó y verificó la pintura del lienzo y el espacio exterior. También pasaron 12 pruebas automatizadas, cinco de ellas de GUI.
 
 ## Seguridad y mantenimiento
 

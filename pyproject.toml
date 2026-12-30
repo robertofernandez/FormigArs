@@ -1,5 +1,42 @@
 [project]
 name = "formigars"
 version = "0.1.0"
-requires-python = ">=3.12"
-dependencies = []
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2,<3",
+    "pyside6-essentials>=6.8,<7",
+    "scipy>=1.15,<2",
+]
+
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = ["mypy>=1.15,<3", "pytest>=8,<10", "pytest-qt>=4.4,<5", "ruff>=0.11,<1"]
+lab = ["jupyterlab>=4,<5", "matplotlib>=3.10,<4"]
+packaging = ["pyinstaller>=6,<7; sys_platform == 'win32'"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*"]
+ignore_missing_imports = true

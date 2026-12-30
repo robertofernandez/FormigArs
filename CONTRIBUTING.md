@@ -10,7 +10,7 @@ El proyecto está en etapa de diseño. Antes de incorporar una funcionalidad gra
 4. Ejecutar checks documentados y actualizar el roadmap, especificaciones y ADR afectados.
 5. Presentar PR con descripción del cambio, validaciones, limitaciones y decisiones pendientes.
 
-Python con anotaciones de tipos en las APIs, convenciones PEP 8, Ruff y pytest. Usar nombres de código en inglés; documentación de planificación inicialmente en español. E00 fijará versiones, comandos exactos y reglas de CI.
+Python con anotaciones de tipos en las APIs, convenciones PEP 8, Ruff y pytest. Usar nombres de código en inglés; documentación de planificación inicialmente en español. La [guía de configuración](docs/setup.html) reúne las versiones y los comandos que usa CI.
 
 ## Algoritmos y rendimiento
 

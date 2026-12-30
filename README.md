@@ -6,7 +6,7 @@ FormigArs es un proyecto de software libre para la creación de ilustraciones y 
 
 Su identidad visual estará representada por una hormiga, símbolo de la construcción paciente, metódica y creativa. El nombre combina raíces relacionadas con la forma, el arte y la hormiga.
 
-> Estado: diseño inicial. Todavía no existe una versión ejecutable.
+> Estado: lienzo de E01 en desarrollo.
 
 ## Qué propone
 
@@ -35,6 +35,7 @@ El objetivo es una aplicación local y multiplataforma. Windows será la primera
 - [Motor matemático](docs/specifications/curve-engine.md)
 - [Formato nativo](docs/specifications/native-format.md)
 - [Arquitectura técnica](docs/architecture.md)
+- [Configuración del entorno](docs/setup.html)
 - [Roadmap (HTML)](docs/roadmap/index.html) · [fuente Markdown](docs/roadmap/roadmap.md)
 - [Decisiones arquitectónicas](docs/adr/index.md)
 - [Licencias y distribución](docs/distribution.md)
@@ -50,4 +51,9 @@ La licencia del programa no impone automáticamente su licencia a las obras prod
 
 ## Desarrollo
 
-La fase E00 definirá las versiones de herramientas, las dependencias, la primera prueba de concepto y las instrucciones reproducibles de ejecución. Hasta entonces no se anuncia un comando de instalación ni una build funcional.
+Desde la raíz del repositorio, con uv instalado, sincronizá el entorno y abrí la PoC del lienzo.
+
+```sh
+uv sync --locked
+uv run --locked python -m formigars
+```
