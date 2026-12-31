@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía del código de FormigArs</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fcfaf5;
+      --ink: #272521;
+      --muted: #605951;
+      --link: #005e57;
+      --panel: #f0ebe0;
+      --rule: #c5bcac;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #201f1c;
+        --ink: #f3eee4;
+        --muted: #c6bdb0;
+        --link: #8de0d1;
+        --panel: #302d28;
+        --rule: #61594f;
+      }
+    }
+    body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; background: var(--paper); color: var(--ink); }
+    main { max-width: 51rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin-bottom: .6rem; }
+    h2 { margin-top: 2.8rem; padding-top: .9rem; border-top: 1px solid var(--rule); }
+    a { color: var(--link); text-underline-offset: .14em; }
+    p, li, td, th { overflow-wrap: break-word; }
+    .context { color: var(--muted); }
+    nav { padding: .8rem 1.1rem; background: var(--panel); border-radius: .5rem; }
+    nav ul { padding-left: 1.25rem; margin: 0; display: grid; gap: .15rem 1.6rem; }
+    @media (min-width: 42rem) { nav ul { grid-template-columns: 1fr 1fr; } }
+    code { font-family: ui-monospace, Consolas, monospace; }
+    pre { overflow-x: auto; padding: .9rem 1rem; background: var(--panel); border-radius: .4rem; font-size: .9rem; }
+    table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
+    th, td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--rule); }
+    footer { margin-top: 2.8rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Guía del código de FormigArs</h1>
+    <p>Cómo se convierte un gesto del puntero en una curva visible, qué aportan las bibliotecas y dónde seguir leyendo para tomar decisiones de arquitectura.</p>
+    <p class="context">Implementación revisada al cierre de E01-S01.</p>
+  </header>
+  <nav aria-label="En esta guía">
+    <ul>
+      <li><a href="#mapa">Mapa del código</a></li>
+      <li><a href="#curvas">NumPy, SciPy y ajustes</a></li>
+      <li><a href="#lienzo">Qt y coordenadas</a></li>
+      <li><a href="#flujo">Del gesto a la curva</a></li>
+      <li><a href="#decisiones">Decisiones de arquitectura</a></li>
+      <li><a href="#practica">Cómo probarlo</a></li>
+    </ul>
+  </nav>
+
+  <section id="mapa">
+    <h2>Mapa del código</h2>
+    <p><code>curves.py</code> y <code>desktop.py</code> son los dos módulos principales. El primero calcula curvas y el segundo recibe eventos, organiza el trabajo en segundo plano y dibuja el resultado.</p>
+    <table>
+      <thead><tr><th scope="col">Archivo</th><th scope="col">Qué leer</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="../src/formigars/__main__.py">__main__.py</a></th><td>El punto de entrada de <code>python -m formigars</code>. Delega en <code>desktop.main()</code>.</td></tr>
+        <tr><th scope="row"><a href="../src/formigars/curves.py">curves.py</a></th><td><code>Fit</code> contiene la definición matemática. <code>chord_parameters()</code> parametriza las muestras, <code>fit_curve()</code> construye una curva y <code>errors()</code> mide su ajuste.</td></tr>
+        <tr><th scope="row"><a href="../src/formigars/desktop.py">desktop.py</a></th><td><code>Canvas</code> recibe los gestos y maneja la vista. <code>FitTask</code> calcula el ajuste y <code>FitSignals</code> entrega el resultado a la interfaz.</td></tr>
+        <tr><th scope="row"><a href="../experiments/curve_fitting/compare.py">compare.py</a></th><td>Laboratorio de las tres familias. Reutiliza el motor para calcular métricas sobre muestras sintéticas.</td></tr>
+        <tr><th scope="row"><a href="../tools/benchmark_canvas.py">benchmark_canvas.py</a></th><td>Crea una escena de estrés y mide dibujo, desplazamiento y zoom.</td></tr>
+      </tbody>
+    </table>
+    <p><code>desktop</code> importa <code>curves</code>. El laboratorio y las pruebas unitarias importan el mismo motor desde Python sin cargar Qt. Esa dirección de dependencias permite evaluar cambios matemáticos de forma independiente del lienzo.</p>
+  </section>
+
+  <section id="curvas">
+    <h2>NumPy, SciPy y ajustes</h2>
+    <h3>Muestras, parámetros y operaciones por lotes</h3>
+    <p>Un punto es una pareja <code>(x, y)</code>. NumPy representa un gesto como una matriz de forma <code>(n, 2)</code>, con una fila por muestra y una columna por eje. En <code>chord_parameters()</code>, <code>np.diff(points, axis=0)</code> resta muestras consecutivas, <code>np.hypot()</code> calcula sus distancias y <code>np.cumsum()</code> las acumula. Al dividir por la longitud total se obtiene un parámetro <code>t</code> de 0 a 1 para cada punto. Esto conserva el orden del gesto y admite trazos verticales, curvas que retroceden y lazos. Un gesto de longitud cero o con muestras no finitas produce <code>ValueError</code>. <a href="https://numpy.org/doc/stable/user/quickstart.html">Guía de arrays de NumPy</a>.</p>
+    <p><code>Fit.evaluate()</code> recibe un vector de <code>m</code> parámetros. <code>parameters[:, None]</code> agrega un eje con longitud 1 y da forma <code>(m, 1)</code>. Al multiplicar por un punto de forma <code>(2,)</code>, NumPy combina las dimensiones para producir <code>(m, 2)</code>. El código evalúa el lote completo con una sola expresión por término de la curva. <a href="https://numpy.org/doc/stable/user/basics.broadcasting.html">Reglas de broadcasting de NumPy</a>.</p>
+
+    <h3>Tres representaciones</h3>
+    <table>
+      <thead><tr><th scope="col">Familia</th><th scope="col">Cómo se construye y evalúa</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Recta</th><td>Guarda el primer y el último punto. La evaluación interpola según <code>(1 − t) P₀ + t P₁</code>. Es una referencia simple para comparar el error de otras familias.</td></tr>
+        <tr><th scope="row">Bézier cúbica</th><td>Fija el primer y el último control en las muestras extremas. Empieza con una recta representada por controles interiores a un tercio y a dos tercios, y ajusta sus desplazamientos mediante mínimos cuadrados. Las dos columnas de la matriz de ajuste son <code>3(1 − t)²t</code> y <code>3(1 − t)t²</code>.</td></tr>
+        <tr><th scope="row">Spline cúbica natural</th><td>Elimina parámetros repetidos para formar una secuencia estrictamente creciente. Selecciona muestras usando hasta ocho valores objetivo repartidos en el intervalo. Guarda sus parámetros como nudos y sus posiciones como valores de interpolación.</td></tr>
+      </tbody>
+    </table>
+    <p>Para Bézier, la matriz de mínimos cuadrados tiene <code>n</code> filas y dos columnas. El lado derecho <code>points - line</code> tiene las dos coordenadas del desplazamiento de cada muestra respecto del segmento inicial. <code>np.linalg.lstsq()</code> resuelve ambos ejes juntos y devuelve dos vectores de corrección, uno por control interior. Cuando faltan datos para determinar una corrección única, el solver elige la de norma mínima entre las soluciones de menor residual. Sigue preservándose la posición de ambos extremos. <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html">Referencia de <code>lstsq</code></a>.</p>
+    <p>Para la spline, <code>scipy.interpolate.CubicSpline</code> construye polinomios cúbicos por tramos para ambas coordenadas. Cada nudo es un valor de <code>t</code> y cada fila interpolada es un par <code>(x, y)</code>. La condición <code>bc_type="natural"</code> fija la segunda derivada a cero en los extremos. El interpolador se construye en cada evaluación y el código restituye los valores exactos de los extremos al evaluar en 0 o 1. Interpolar unas pocas muestras permite comparar un modelo flexible con la Bézier, y una selección inadecuada puede perder rasgos del gesto. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html">Referencia de <code>CubicSpline</code></a>.</p>
+
+    <h3>Qué mide <code>errors()</code></h3>
+    <p>La función evalúa la curva en los parámetros asignados a cada muestra y calcula las distancias euclidianas entre esos pares de puntos. Devuelve la raíz del promedio de sus cuadrados (RMS) y la distancia máxima. Son errores de correspondencia por longitud de cuerda, medidos en unidades de documento. La proyección al punto más cercano de la curva sería otra métrica.</p>
+  </section>
+
+  <section id="lienzo">
+    <h2>Qt y coordenadas</h2>
+    <p>PySide6 da acceso desde Python a Qt Widgets. <code>QApplication</code> procesa eventos y <code>Canvas</code> hereda de <code>QGraphicsView</code>. La vista muestra una <code>QGraphicsScene</code>, que contiene los paths dibujados. Cada <code>QGraphicsPathItem</code> agrupa los segmentos de un trazo. <code>QPainter</code> pinta el fondo del espacio de trabajo y el rectángulo claro del documento. <a href="https://doc.qt.io/qt-6/graphicsview.html">Graphics View Framework de Qt</a> · <a href="https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QGraphicsView.html">Referencia de <code>QGraphicsView</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Espacio</th><th scope="col">Uso en FormigArs</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Documento y escena</th><td>Los puntos matemáticos y los paths comparten las mismas coordenadas. El lienzo inicial ocupa 800 × 600 unidades, con origen arriba a la izquierda, X hacia la derecha e Y hacia abajo.</td></tr>
+        <tr><th scope="row">Viewport</th><td>Los eventos llegan con posiciones relativas al área visible. <code>viewportTransform()</code> aplica la escala y el desplazamiento de la vista. Su inversa convierte un <code>QPointF</code> del evento a coordenadas de documento conservando las fracciones.</td></tr>
+      </tbody>
+    </table>
+    <p>Al desplazar la vista con el botón medio, el adaptador cambia los valores de las barras de desplazamiento. Para hacer zoom bajo el puntero, transforma el punto del evento a documento, aplica la nueva escala y corrige las barras para devolver ese punto a su posición visible anterior. Los límites de navegación y las barras enteras de Qt acotan la precisión del anclaje. Los puntos del gesto y los paths conservan sus coordenadas.</p>
+  </section>
+
+  <section id="flujo">
+    <h2>Del gesto a la curva</h2>
+    <ol>
+      <li><strong>Al presionar.</strong> <code>mousePressEvent()</code> incrementa la generación, toma la primera muestra en coordenadas de documento y añade un path de previsualización.</li>
+      <li><strong>Al mover.</strong> <code>_capture()</code> agrega la muestra original y un segmento al path. La interfaz presenta el trazo durante el gesto.</li>
+      <li><strong>Al soltar.</strong> <code>mouseReleaseEvent()</code> registra la última posición y <code>submit()</code> conserva la tupla de muestras en memoria. Esa tupla es la instantánea que recibe el worker.</li>
+      <li><strong>En el worker.</strong> <code>QThreadPool</code> reutiliza un hilo y ejecuta <code>FitTask.run()</code>. La tarea convierte la tupla en un array, ajusta una Bézier y evalúa 128 posiciones en el intervalo. Emite generación, puntos y mensaje de error mediante una señal.</li>
+      <li><strong>De vuelta en la interfaz.</strong> <code>QueuedConnection</code> entrega la señal al hilo del lienzo. <code>_show_fit()</code> comprueba la generación y, si hay un resultado vigente, añade un path turquesa formado por segmentos. Si el ajuste falla, el lienzo conserva el gesto y ofrece el mensaje en su tooltip.</li>
+    </ol>
+    <p>Empezar otro gesto descarta tareas que aún estén en cola con <code>pool.clear()</code>. Una tarea que ya empezó puede terminar. Su resultado se descarta si llega con una generación anterior. El contador tiene vida de sesión y sirve para controlar vigencia. Los identificadores persistentes de las curvas pertenecen al futuro modelo de documento. <a href="https://doc.qt.io/qtforpython-6/PySide6/QtCore/QThreadPool.html">Referencia de <code>QThreadPool</code></a> · <a href="https://doc.qt.io/qtforpython-6/tutorials/basictutorial/signals_and_slots.html">Señales, slots y afinidad de hilo</a>.</p>
+  </section>
+
+  <section id="decisiones">
+    <h2>Decisiones de arquitectura</h2>
+    <table>
+      <thead><tr><th scope="col">Decisión actual</th><th scope="col">Consecuencia para la evolución</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">El motor devuelve un <code>Fit</code> inmutable con familia, controles y nudos.</th><td>El laboratorio puede comparar curvas con las mismas muestras y el mismo cálculo. En el lienzo actual, el worker usa esa definición para dibujar una polilínea de 128 puntos. La edición y la persistencia requerirán conservar el modelo matemático de cada curva confirmada.</td></tr>
+        <tr><th scope="row">Qt mantiene escena y vista por separado.</th><td>La navegación cambia la proyección de la escena. Esta es la base para añadir referencias y otras entidades en coordenadas de documento. La aproximación gráfica actual usa un número fijo de muestras. La especificación del motor plantea controlar el error de discretización según la escala.</td></tr>
+        <tr><th scope="row">El ajuste se dispara al finalizar el gesto.</th><td>La previsualización muestra puntos capturados mientras el usuario dibuja. La generación resuelve el descarte por gesto. La edición de documentos requerirá considerar también su identidad y versión cuando una operación asíncrona pueda quedar obsoleta.</td></tr>
+      </tbody>
+    </table>
+    <p>La elección de Qt Widgets sigue en validación. Los resultados de E01-S01 incluyen un p95 de 20,94 ms para el zoom en la escena de estrés de Windows. La medición termina cuando retorna la pintura síncrona. <a href="architecture.md#objetivos-iniciales-de-rendimiento-hipótesis">Metodología y resultados</a> · <a href="adr/0008-lienzo-poc.md">ADR del backend</a>.</p>
+    <p>El diseño prevé que caja de herramientas, menús y consola usen los mismos casos de uso. La especificación describe cómo elegir un extremo, referirse a una curva por ID y crear geometría por texto. También deja planteada una CLI local para automatización. <a href="specifications/commands.md">Diseño de herramientas y comandos</a>.</p>
+  </section>
+
+  <section id="practica">
+    <h2>Cómo probarlo</h2>
+    <p>Con el entorno sincronizado, pegá este ejemplo en un intérprete iniciado con <code>uv run --locked python</code>. El gesto describe tres puntos simétricos. En la recta, el punto medio queda a dos unidades de la muestra central. La Bézier puede pasar por los tres puntos con ambos extremos fijados, como muestra la evaluación.</p>
+    <pre><code>import numpy as np
+from formigars.curves import errors, fit_curve
+
+samples = np.array([[0.0, 0.0], [2.0, 2.0], [4.0, 0.0]])
+for family in ("line", "bezier", "spline"):
+    fit = fit_curve(samples, family)
+    print(family, fit.evaluate(np.array([0.5])), errors(samples, fit))</code></pre>
+    <p>Estos comandos permiten abrir el editor, comparar los modelos y verificar los límites entre módulos.</p>
+    <pre><code>uv run --locked python -m formigars
+uv run --locked python experiments/curve_fitting/compare.py
+uv run --locked pytest -p no:pytest-qt tests/unit
+uv run --locked pytest tests/gui
+uv run --locked python tools/benchmark_canvas.py</code></pre>
+    <p>Las pruebas del motor verifican extremos, muestras duplicadas, error y rechazo de gestos degenerados. Las pruebas GUI comprueban el trayecto desde el evento hasta el ajuste, las coordenadas fraccionarias, la navegación y el descarte de resultados obsoletos. <a href="../tests/unit/test_curves.py">Pruebas del motor</a> · <a href="../tests/gui/test_canvas.py">Pruebas GUI</a>.</p>
+    <p>uv sincroniza las dependencias de <code>pyproject.toml</code> con las versiones resueltas en <code>uv.lock</code>. El grupo de desarrollo instala pytest para ejecutar las pruebas, pytest-qt para manejar el ciclo de eventos de Qt durante las pruebas GUI, Ruff para revisar y formatear código y mypy para comprobar tipos. El grupo de laboratorio agrega JupyterLab y Matplotlib para explorar y graficar los mismos ajustes. <a href="setup.html">Instalación y comandos de calidad</a>.</p>
+  </section>
+
+  <footer>
+    <a href="setup.html">Preparar el entorno</a> · <a href="architecture.md">Arquitectura</a> · <a href="roadmap/index.html">Roadmap</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -66,6 +66,7 @@ Ejemplo ilustrativo, no normativo:
 ## Reglas a consolidar
 
 - Identificadores únicos y referencias verificadas, orientación explícita de aristas y cierre de ciclos.
+- Preservar al reabrir el documento los identificadores de las curvas que usa la consola. La relación exacta entre el identificador visible y la identidad de la entidad topológica se consolida en E03/E05. Véase [identidad y selección por texto](commands.md#identidad-y-selección-por-texto).
 - Valores numéricos finitos, independientes del locale, con precisión documentada.
 - Separar versión del formato, de las familias matemáticas y de eventos.
 - Validar XSD y coherencia semántica; los esquemas no sustituyen la validación topológica.

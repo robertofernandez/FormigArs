@@ -28,7 +28,7 @@ El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia
 - E01-S01 · Completada en Windows. Lienzo de documento con origen estable, captura de coordenadas fraccionarias, zoom bajo el puntero y desplazamiento con botón medio. Las pruebas verifican que la navegación conserva las muestras y la geometría de los trazos. Smoke test y benchmark nativos registrados en docs/architecture.md. El zoom de la escena de estrés supera el presupuesto de rendimiento propuesto.
 - E01-S02: importar referencia, posición/escala, opacidad, bloqueo y ocultación.
 - E01-S03: captura de gesto y previsualización fluida; puntos y tiempos originales.
-- E01-S04: arquitectura básica de herramientas, comandos, identidad y pruebas GUI.
+- E01-S04: arquitectura básica de herramientas y comandos, invocación compartida desde caja de herramientas, menús y consola, identidad y pruebas GUI. FR-17.
 - Salida: trazar sobre referencias sin bloquear el hilo de interfaz.
 
 ## E02 — Motor de curvas
@@ -39,7 +39,7 @@ El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia
 - Salida: el usuario elige y modifica una curva válida sin perder el trazo original.
 
 ## E03 — Edición geométrica
-- E03-S01: vértices y bordes reutilizables, snapping y selección previa de extremos.
+- E03-S01: vértices y bordes reutilizables, snapping, selección directa de extremos para continuar una curva y selección de curvas por ID en la consola.
 - E03-S02: selección intermedia, división de bordes y restricciones de unión.
 - E03-S03: edición de parámetros y geometría, detección de conflictos y undo/redo.
 - E03-S04: shortcuts configurables y flujos de selección accesibles.
@@ -86,4 +86,4 @@ El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia
 - Logo de hormiga, paleta e identidad final. Confirmar GPL-3.0-only frente a GPL-3.0-or-later.
 
 ## Evolución posterior
-Simetría, herramientas geométricas, detección de bordes, degradados/texturas, reutilización de símbolos, spritesheets y animación. Evaluar distribución paga únicamente si la adopción lo justifica.
+Simetría, herramientas geométricas, detección de bordes, degradados/texturas, reutilización de símbolos, spritesheets y animación. Evaluar una CLI local sobre los casos de uso de edición y persistencia para automatización por lotes, scripts y agentes. Evaluar distribución paga únicamente si la adopción lo justifica.

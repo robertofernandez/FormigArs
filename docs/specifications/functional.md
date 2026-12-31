@@ -20,6 +20,9 @@ Estado: requisitos de alcance establecidos, detalles de interacción propuestos.
 | FR-14 | Grabación y timeline | Iniciar/detener grabación; guardar secuencia temporal de confección; reproducir desde el estado inicial sin capas de referencia. |
 | FR-15 | MP4 | Renderizar la reproducción a tamaño y frecuencia configurados; codificar, mostrar progreso y permitir cancelar sin dejar un archivo presentado como completo. |
 | FR-16 | Operación local | Realizar edición, guardado, reproducción y exportación sin autenticación ni servicios online. |
+| FR-17 | Acceso a herramientas y consola | Las herramientas de edición se invocan desde la caja de herramientas, los menús y la consola integrada con el mismo comportamiento. La consola permite seleccionar curvas por ID y elegir un extremo directamente para continuar. Guardar y reabrir conserva el ID de la curva. |
+
+La [especificación de herramientas y comandos](commands.md) describe los flujos de consola y las propuestas de dibujo por texto y automatización local.
 
 ## Flujo de trazado propuesto
 

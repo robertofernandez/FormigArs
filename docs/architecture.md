@@ -67,6 +67,8 @@ Las curvas se almacenan matemáticamente y generan primitivas gráficas o aproxi
 
 Las operaciones confirmadas son comandos con identidad; se aplican atómicamente y se validan precondiciones. Undo/redo restaura topología, estilos y relaciones. Diseñar eventos persistibles con parámetros definitivos, no instrucciones que dependan de recalcular un ajuste o de tiempos de CPU. El historial de edición y el timeline no son necesariamente la misma estructura.
 
+La caja de herramientas, los menús y la consola integrada invocan un mismo caso de uso con argumentos tipados. Cada adaptador recoge la entrada de su interfaz. La consola convierte el texto a argumentos y puede pedir una selección en el lienzo. La capa de aplicación resuelve las referencias contra el documento activo, valida precondiciones y aplica la edición de forma atómica. Una futura CLI local podrá invocar los casos de uso aptos para ejecución sin interfaz y requerirá argumentos explícitos. Véase la [especificación de herramientas y comandos](specifications/commands.md).
+
 ## Grabación
 
 Registrar estado inicial, eventos ordenados, marcas de tiempo relativas monotónicas y muestras de gesto si se necesita reproducción progresiva. Al reproducir, reconstruir un estado separado del documento editable y excluir referencias. Definir qué hace undo durante grabación y cómo afectan los cambios posteriores. Renderizar frames offscreen, alimentar FFmpeg y verificar resultado. No capturar pantalla ni depender de la velocidad de reproducción en vivo. Sin audio obligatorio.
