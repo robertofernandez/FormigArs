@@ -59,3 +59,11 @@ Desde la raíz del repositorio, con uv instalado, sincronizá el entorno y abrí
 uv sync --locked
 uv run --locked python -m formigars
 ```
+
+Antes de cada commit, ejecutá las pruebas de regresión y el smoke test del lienzo. En Windows, desde la raíz del repositorio:
+
+```powershell
+.\tools\test-regression.cmd
+```
+
+La [guía del entorno](docs/setup.html#checks) incluye los comandos individuales.

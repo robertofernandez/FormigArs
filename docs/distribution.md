@@ -13,7 +13,7 @@ En distribuciones binarias, conservar avisos y licencias y cumplir los requisito
 - Repositorio público, documentación de desarrollo y releases gratuitas.
 - Windows como primera plataforma de QA propuesta; Linux y macOS como objetivos. Construir y probar por sistema operativo y arquitectura.
 - Evaluar pyside6-deploy (Nuitka) y PyInstaller con una aplicación PoC; preferir una distribución autónoma que no exija Python al usuario.
-- CI: build reproducible en lo posible, versiones bloqueadas, manifiesto, checksums, smoke test de arranque, pruebas de guardado/exportación.
+- Validación local de distribución con build reproducible en lo posible, versiones bloqueadas, manifiesto, checksums, smoke test de arranque y pruebas de guardado y exportación.
 - Considerar firma de Windows y firma/notarización de macOS, compatibilidad de Linux y análisis de dependencias nativas.
 - Steam/itch.io, SDK y monetización quedan fuera de V1. Reevaluar adopción, costos y condiciones de distribución si se decide avanzar. No introducir DRM ni dependencias de tienda como requisito técnico.
 

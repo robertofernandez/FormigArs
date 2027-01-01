@@ -14,7 +14,7 @@ th{background:#e0ede6;color:#214b3a}td:first-child{font-weight:700;color:var(--a
 @media(max-width:640px){main{padding:22px 14px}th,td{padding:.5em}.table-wrap{font-size:.85rem}}
 @media print{body{background:white}main{padding:0}h2{break-after:avoid}table{break-inside:avoid}}
 </style></head><body><main><h1>Roadmap de FormigArs</h1>
-<p>Documento vivo · actualizado el 30/12/2026</p>
+<p>Documento vivo · actualizado el 31/12/2026</p>
 <p>El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia de E00 conserva el alcance de las verificaciones registradas.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Épica</th>
@@ -34,7 +34,7 @@ th{background:#e0ede6;color:#214b3a}td:first-child{font-weight:700;color:var(--a
 </tbody></table></div>
 <h2>E00 — Fundación y validación técnica</h2>
 <ul>
-<li>E00-S01 · En validación. Entorno local reproducible con Python 3.12, uv.lock, estructura src, pytest, Ruff, mypy y build de Python verificados en Windows. Workflow de GitHub Actions configurado, primera ejecución remota pendiente. Guía de configuración en docs/setup.html.</li>
+<li>E00-S01 · En validación. Entorno local reproducible con Python 3.12, uv.lock, estructura src, pytest, Ruff, mypy y build de Python verificados en Windows. Según ADR-009, la regresión se ejecuta localmente antes de cada commit con tools/test-regression.cmd en Windows. La validación de otras plataformas queda pendiente.</li>
 <li>E00-S02 · Completada. Laboratorio ejecutado con recta, Bézier cúbica y spline, muestras sintéticas deterministas y registro de error y tiempo. Depende del entorno de S01.</li>
 <li>E00-S03 · Completada para la PoC en Windows. Dibujo, zoom, desplazamiento, ajuste asíncrono y descarte de resultados obsoletos verificados. Usa el motor puro de S02 y conserva las muestras capturadas.</li>
 <li>E00-S04 · En validación. Benchmark reproducible sobre escena de estrés, con medidas internas de captura, pintura y ajuste. Depende de S03. Mantener Qt Widgets/QGraphicsView en la siguiente iteración experimental según la evidencia registrada en docs/roadmap/e00-evidence.md.</li>

@@ -17,7 +17,7 @@ Estado: stack principal acordado; diseño e implementación sujetos a validació
 | Experimentos | JupyterLab, Matplotlib |
 | Tests | pytest y pytest-qt; Ruff y mypy |
 | Packaging | evaluar pyside6-deploy/Nuitka y PyInstaller |
-| CI | GitHub Actions; pruebas por plataforma y artefactos verificables |
+| Regresión | Ejecución local antes del commit con pytest/pytest-qt y smoke test del lienzo. Ver [ADR-009](adr/0009-regresion-local.md) |
 | Optimización futura | profiling primero; vectorización, cachés, workers y, si se justifica, C++ con pybind11 |
 
 ## Límites de módulos y estructura objetivo

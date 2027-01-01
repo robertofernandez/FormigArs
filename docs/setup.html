@@ -14,7 +14,7 @@
 <main>
   <h1>Preparar el entorno de FormigArs</h1>
   <p>Guía de desarrollo de FormigArs. El lienzo se valida primero en Windows de 64 bits. Linux, WSL2 y macOS son objetivos de portabilidad, con validación pendiente.</p>
-  <p>Se requiere Git, uv, Python 3.12 y acceso a los servidores de GitHub, Astral y PyPI durante la instalación. La CI usa uv 0.13.8 y el lockfile del repositorio. El gestor uv instala Python y crea <code>.venv</code> durante la primera sincronización.</p>
+  <p>Se requiere Git, uv, Python 3.12 y acceso a los servidores de GitHub, Astral y PyPI durante la instalación. El entorno de referencia usa uv 0.13.8 y el lockfile del repositorio. El gestor uv instala Python y crea <code>.venv</code> durante la primera sincronización.</p>
 
   <h2>Windows</h2>
   <p>Instalá PowerShell 7 y Git desde una terminal con WinGet. Si WinGet no está disponible, usá los instaladores oficiales. Git y PowerShell deben quedar en el <code>PATH</code>.</p>
@@ -24,7 +24,7 @@ winget install --id Git.Git --exact --source winget</code></pre>
   <pre><code>[Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $OutputEncoding = [Console]::OutputEncoding</code></pre>
-  <p>Instalá la versión de uv usada por CI con el instalador oficial y abrí una terminal nueva para cargar el <code>PATH</code>.</p>
+  <p>Instalá la versión de uv del entorno de referencia con el instalador oficial y abrí una terminal nueva para cargar el <code>PATH</code>.</p>
   <pre><code>irm https://astral.sh/uv/0.13.8/install.ps1 | iex</code></pre>
   <p>Fuentes oficiales. <a href="https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows">Instalación de PowerShell</a> · <a href="https://git-scm.com/install/windows">Git para Windows</a> · <a href="https://docs.astral.sh/uv/getting-started/installation/">Instalación de uv</a>.</p>
 
@@ -55,7 +55,10 @@ uv sync --locked
 uv run --locked python --version</code></pre>
   <p>Para reconstruir el entorno en otra máquina, repetí <code>uv python install 3.12</code> y <code>uv sync --locked</code> en la copia del repositorio. <code>uv run</code> usa el entorno del proyecto sin necesidad de activarlo. Para instalar el conjunto de producción usá <code>uv sync --locked --no-default-groups</code>. <a href="https://docs.astral.sh/uv/guides/install-python/">Instalación de Python con uv</a>.</p>
 
-  <h2>Ejecutar el lienzo y los controles</h2>
+  <h2 id="checks">Ejecutar el lienzo y los controles</h2>
+  <p>Antes de cada commit, ejecutá este batch desde la raíz del repositorio en Windows. Corre toda la suite de pytest, incluidas las pruebas GUI, y después el smoke test del lienzo con Qt offscreen. Si falla un paso, el batch devuelve su código de salida.</p>
+  <pre><code>.\tools\test-regression.cmd</code></pre>
+  <p>Para correr los controles por separado o desde otra plataforma, usá los comandos siguientes.</p>
   <pre><code>uv run --locked python -m formigars
 uv run --locked python -m formigars --smoke
 uv run --locked pytest

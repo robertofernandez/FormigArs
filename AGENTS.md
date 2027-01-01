@@ -28,4 +28,4 @@ Requisitos/criterios cubiertos; unit tests e integración relevantes; smoke test
 
 Mantener docs/roadmap/roadmap.md como fuente de verdad. Regenerar docs/roadmap/index.html tras cambios de planificación, mediante el generador documentado o mecanismo equivalente. Actualizar estados, dependencias, criterios, decisiones y fechas verificables. Los ADR aceptados se modifican mediante nuevas decisiones sucesoras, preservando historial.
 
-Estado actual: solo documentación inicial. E00 debe definir el entorno, build, CI y PoC antes de anunciar que existe una aplicación.
+Ejecutar la regresión local antes de cada commit. En Windows usar `tools/test-regression.cmd`. El roadmap registra el estado de E00 y E01.

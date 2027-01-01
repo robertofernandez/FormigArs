@@ -8,8 +8,9 @@
 | ADR-004 | Formato nativo XML y empaquetado ZIP | XML aceptado; ZIP y extensión propuestos |
 | ADR-005 | Concurrencia y benchmark de fluidez | Propuesto |
 | ADR-006 | Comandos, grabación de eventos y exportaciones | Propuesto |
-| ADR-007 | [Entorno y controles de E00](0007-entorno-e00.md) | Aceptado para E00 |
+| ADR-007 | [Entorno y controles de E00](0007-entorno-e00.md) | Aceptado para E00. CI reemplazada por ADR-009 |
 | ADR-008 | [Backend de la prueba de concepto](0008-lienzo-poc.md) | Decisión provisional |
+| ADR-009 | [Regresión local antes de cada commit](0009-regresion-local.md) | Aceptado |
 
 ## ADR-001 — Stack de escritorio
 

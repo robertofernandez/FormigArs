@@ -10,9 +10,15 @@ Entorno de referencia local: Windows 10 x64, build 19045, Intel Core i7-7700 a 3
 - `uv run --locked python -m formigars --smoke` salió con código 0 con Qt offscreen y con el backend nativo de Windows.
 - `uv run --locked python experiments/curve_fitting/compare.py` ejecutó siete fixtures sintéticas. En el arco, los RMS de recta, Bézier y spline fueron 28,2892, 2,4765 y 0,0843 unidades. El trazo estacionario se rechazó en las tres familias y las muestras duplicadas conservaron las métricas del arco. Las distancias se miden por correspondencia de longitud de cuerda. El laboratorio conserva los extremos del gesto y deja el ajuste con restricciones adicionales para E02.
 - El notebook se ejecutó con `uv run --locked --group lab jupyter nbconvert --to notebook --execute experiments/curve_fitting/comparison.ipynb --output-dir build`. Jupyter emitió avisos de permisos en su perfil y produjo el notebook ejecutado en build.
-- Se verificó el YAML de GitHub Actions localmente. La primera ejecución del workflow remoto está pendiente. PowerShell 7, Linux, WSL2 y macOS quedan por verificar.
+- Al 30/12/2026 se había verificado el YAML de GitHub Actions localmente. PowerShell 7, Linux, WSL2 y macOS quedaban por verificar.
 
 En la sesión aislada se usó `--cache-dir .venv/uv-cache` porque la caché de usuario carecía de permisos de escritura. Tras descargar las dependencias, los comandos de verificación de uv pudieron ejecutarse sin conexión.
+
+## Regresión local (S01)
+
+El 31/12/2026 se ejecutó `tools/test-regression.cmd` en Windows con uv 0.13.8 y Python 3.12.16. Pasaron las 12 pruebas de pytest (7 unitarias y 5 GUI) y el smoke test offscreen. Al invocar el batch desde el directorio `tools` con una opción inválida en `PYTEST_ADDOPTS`, pytest encontró la configuración en la raíz y el batch devolvió el código 4. También pasó `uv run --locked python -m formigars --smoke` con el backend nativo de Windows. Se usó `UV_CACHE_DIR` apuntando a `.venv/uv-cache` porque la sesión tenía acceso restringido a la caché de usuario.
+
+El fallo remoto de Ubuntu y la decisión de retirar GitHub Actions se registran en [ADR-009](../adr/0009-regresion-local.md).
 
 ## Benchmark de lienzo (S04)
 

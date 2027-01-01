@@ -1,6 +1,6 @@
 # Roadmap de FormigArs
 
-Documento vivo · actualizado el 30/12/2026
+Documento vivo · actualizado el 31/12/2026
 
 El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia de E00 conserva el alcance de las verificaciones registradas.
 
@@ -17,7 +17,7 @@ El usuario confirmó la validación de E00 y autorizó iniciar E01. La evidencia
 | E08 | Release libre | E00–E07 | Pendiente |
 
 ## E00 — Fundación y validación técnica
-- E00-S01 · En validación. Entorno local reproducible con Python 3.12, uv.lock, estructura src, pytest, Ruff, mypy y build de Python verificados en Windows. Workflow de GitHub Actions configurado, primera ejecución remota pendiente. Guía de configuración en docs/setup.html.
+- E00-S01 · En validación. Entorno local reproducible con Python 3.12, uv.lock, estructura src, pytest, Ruff, mypy y build de Python verificados en Windows. Según ADR-009, la regresión se ejecuta localmente antes de cada commit con tools/test-regression.cmd en Windows. La validación de otras plataformas queda pendiente.
 - E00-S02 · Completada. Laboratorio ejecutado con recta, Bézier cúbica y spline, muestras sintéticas deterministas y registro de error y tiempo. Depende del entorno de S01.
 - E00-S03 · Completada para la PoC en Windows. Dibujo, zoom, desplazamiento, ajuste asíncrono y descarte de resultados obsoletos verificados. Usa el motor puro de S02 y conserva las muestras capturadas.
 - E00-S04 · En validación. Benchmark reproducible sobre escena de estrés, con medidas internas de captura, pintura y ajuste. Depende de S03. Mantener Qt Widgets/QGraphicsView en la siguiente iteración experimental según la evidencia registrada en docs/roadmap/e00-evidence.md.
