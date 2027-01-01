@@ -35,6 +35,8 @@ El objetivo es una aplicación local y multiplataforma. Windows será la primera
 - [Motor matemático](docs/specifications/curve-engine.md)
 - [Formato nativo](docs/specifications/native-format.md)
 - [Arquitectura técnica](docs/architecture.md)
+- [Guía HTML del código](docs/code-guide.html)
+- [Herramientas, consola y propuesta de CLI](docs/specifications/commands.md)
 - [Configuración del entorno](docs/setup.html)
 - [Roadmap (HTML)](docs/roadmap/index.html) · [fuente Markdown](docs/roadmap/roadmap.md)
 - [Decisiones arquitectónicas](docs/adr/index.md)
