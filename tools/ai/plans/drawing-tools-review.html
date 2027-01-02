@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de dibujo y selección · FormigArs</title>
+<style>
+:root { color-scheme: light; --bg: #f5f1e8; --paper: #fffdf8; --ink: #202820; --muted: #525c53; --line: #cecdbf; --accent: #215945; --on: #fff; --warn: #864111; --error: #9e2b2b; --soft: #e5eee4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #171e1b; --paper: #202923; --ink: #edf1e8; --muted: #b5c1b6; --line: #49574d; --accent: #a6dfbe; --on: #15251a; --warn: #ffc383; --error: #ffa5a5; --soft: #304338; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #171e1b; --paper: #202923; --ink: #edf1e8; --muted: #b5c1b6; --line: #49574d; --accent: #a6dfbe; --on: #15251a; --warn: #ffc383; --error: #ffa5a5; --soft: #304338; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+a { color: var(--accent); }
+h1,h2,h3 { line-height: 1.15; }
+h1 { font: 600 clamp(2rem, 5vw, 4rem)/1.04 Georgia, serif; margin: .3rem 0 .7rem; letter-spacing: -.035em; }
+h2 { margin: 0; }
+p { margin: .55rem 0; }
+button,select,input,textarea { font: inherit; }
+button,select,input:not([type="checkbox"],[type="radio"],[type="range"]),textarea { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: .4rem; padding: .48rem .62rem; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--on); border-color: var(--accent); }
+button:disabled { opacity: .6; cursor: default; }
+input { accent-color: var(--accent); }
+fieldset { border: 1px solid var(--line); min-width: 0; margin: .8rem 0; }
+textarea { width: 100%; resize: vertical; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; transform: translateY(-150%); padding: .5rem; background: var(--paper); }
+.skip:focus { transform: none; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.masthead,.layout { max-width: 85rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 3rem); }
+.masthead { padding-block: 2.5rem; }
+.layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.4rem; align-items: start; }
+aside { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; padding: .3rem; }
+nav a { display: block; text-decoration: none; padding: .26rem 0; }
+nav a:hover { text-decoration: underline; }
+main > section,main > details { margin-bottom: 1.3rem; }
+.panel,.card { background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; }
+.card { margin: .6rem 0; }
+.card.high { border-inline-start: .25rem solid var(--warn); }
+summary { cursor: pointer; font-weight: 650; padding: .25rem 0; overflow-wrap: anywhere; }
+summary h2 { display: inline; }
+.row,.filters { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+.filters { align-items: end; margin: .8rem 0; }
+.field { display: grid; gap: .25rem; margin-block: .45rem; }
+.options label { display: block; padding: .25rem 0; }
+.options small { display: block; margin-left: 1.55rem; }
+.muted,small { color: var(--muted); }
+.warning { color: var(--warn); }
+.error { color: var(--error); }
+.badge { display: inline-block; border-radius: .35rem; background: var(--soft); padding: .1rem .38rem; margin-inline-start: .4rem; font-size: .78rem; }
+.technical { max-width: 76ch; }
+.technical h3 { margin: 1.25rem 0 .4rem; }
+progress { width: 100%; accent-color: var(--accent); }
+dl { display: grid; grid-template-columns: minmax(6rem, max-content) 1fr; gap: .3rem .8rem; }
+dd { margin: 0; overflow-wrap: anywhere; }
+dt { font-weight: 650; }
+pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: .6rem; border: 1px solid var(--line); }
+#print-report { display: none; }
+@media (max-width: 50rem) {
+  .layout { grid-template-columns: 1fr; gap: 1rem; }
+  aside { position: static; max-height: none; }
+  nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+  dl { grid-template-columns: 1fr; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: white; color: black; font-size: 10pt; }
+  body > :not(#print-report) { display: none !important; }
+  #print-report { display: block; }
+  #print-report pre { border: 0; padding: 0; font: inherit; white-space: pre-wrap; }
+  @page { margin: 15mm; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Ir a la revisión</a>
+<header>
+  <div class="masthead">
+    <span>FormigArs · Plan drawing-tools v1</span>
+    <h1>Dibujo y selección</h1>
+    <p>Revisá las decisiones técnicas y elegí qué etapas autorizás para la próxima ejecución.</p>
+    <label>Tema <select id="theme"><option value="auto">Sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
+  </div>
+</header>
+<div class="layout">
+  <aside aria-label="Índice de revisión">
+    <nav id="index" aria-label="Secciones"><a href="#plan">Plan técnico</a><a href="#review">Revisión de decisiones</a></nav>
+  </aside>
+  <main id="main" tabindex="-1">
+    <details id="plan" class="panel"><summary><h2>Plan técnico</h2></summary><div id="plan-content" class="technical"></div></details>
+    <section id="review" class="panel" aria-labelledby="review-title">
+      <h2 id="review-title">Revisión de decisiones</h2>
+      <p id="progress-label"></p><progress id="progress" aria-labelledby="progress-label" value="0" max="1"></progress>
+      <p id="counts" class="muted"></p>
+      <div class="filters">
+        <label class="field">Buscar <input id="search" type="search" placeholder="Texto o ID"></label>
+        <label class="field">Estado <select id="filter-status"></select></label>
+        <label class="field">Sección <select id="filter-section"></select></label>
+        <label class="field">Etapa <select id="filter-stage"></select></label>
+        <label class="field">Impacto <select id="filter-impact"></select></label>
+        <label><input id="filter-changed" type="checkbox"> Modificadas</label>
+        <label><input id="filter-notes" type="checkbox"> Con observaciones</label>
+      </div>
+      <div class="row"><button id="accept-all" type="button">Aceptar recomendaciones pendientes</button></div>
+      <p id="matches" class="muted" role="status"></p>
+    </section>
+    <div id="sections"></div>
+    <section id="stages" class="panel" aria-labelledby="stages-title">
+      <h2 id="stages-title">Etapas y autorización</h2>
+      <p>Revisá cada etapa, marcá las que querés incluir y elegí el límite de esta ejecución.</p>
+      <label class="field">Etapa límite <select id="limit"></select></label>
+      <div id="stage-list"></div>
+      <h3>Validación del alcance</h3><ul id="scope" aria-live="polite"></ul>
+    </section>
+    <section id="responses" class="panel" aria-labelledby="responses-title">
+      <h2 id="responses-title">Respuesta para Codex</h2>
+      <div class="row">
+        <button id="full" class="primary" type="button">Generar respuesta completa</button>
+        <button id="short" type="button">Generar respuesta resumida</button>
+      </div>
+      <label class="field">Markdown editable <textarea id="markdown" rows="15" spellcheck="false"></textarea></label>
+      <p id="preview-status" class="muted"></p>
+      <div class="row">
+        <button id="copy" type="button" disabled>Copiar Markdown</button>
+        <button id="download" type="button" disabled>Descargar Markdown</button>
+        <button id="print" type="button">Imprimir revisión</button>
+      </div>
+      <h3>Guardar y recuperar respuestas</h3>
+      <p id="storage-status" class="muted"></p>
+      <div class="row">
+        <button id="json" type="button">Exportar JSON</button>
+        <button id="import" type="button">Importar JSON</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <button id="recover" type="button" disabled>Recuperar revisión anterior</button>
+        <button id="reset" type="button">Reiniciar revisión</button>
+      </div>
+      <details id="import-log" hidden><summary>Informe de importación</summary><pre id="import-details"></pre></details>
+      <p id="message" role="status"></p>
+    </section>
+  </main>
+</div>
+<section id="print-report"><h1>Revisión de dibujo y selección</h1><pre id="print-content"></pre></section>
+<noscript>Activá JavaScript para completar y exportar la revisión.</noscript>
+<script>
+"use strict";
+// El catálogo y el plan se declaran aquí para reutilizar la interfaz en otras revisiones.
+const PLAN = { id: "drawing-tools", version: 1, schema: 1, source: "tools/ai/prompts/draw_and_selection_tools.md" };
+const THEMES = [
+  ["architecture", "Arquitectura y datos"], ["ui", "Herramientas y apariencia"],
+  ["selection", "Selección y topología"], ["fitting", "Segmentación y ajuste"],
+  ["geometry", "Restricciones e historial"], ["performance", "Rendimiento"]
+];
+const STAGES = [
+  ["DT-01", "Caracterización", [], "Fijar la conducta observable de la PoC", "Captura fraccionaria, pan, zoom, Bézier actual, Escape actual y descarte obsoleto", "Cambios funcionales", "tests/gui/test_canvas.py y tests/unit/test_curves.py", "Fixtures de gestos y pruebas de caracterización", "La aplicación se comporta como la PoC y sirve de referencia para la migración", "Pruebas unitarias, pytest-qt y smoke de lienzo", "La regresión captura resultados, coordenadas y descarte sin depender del tiempo de CPU", "Acoplar los tests a detalles del renderer", "Baja", "E01-S01"],
+  ["DT-02", "Documento e historial mínimo", ["DT-01"], "Convertir el resultado del gesto en estado de documento", "IDs, muestras con tiempo, definición matemática y comando reversible de creación", "Persistencia, regiones y edición de vértices", "src/formigars/desktop.py, curves.py y dominio nuevo", "Document, Stroke, Curve, StrokeStyle y comandos de creación", "Confirmar produce entidades consultables y undo/redo las restaura con sus IDs", "Modelo puro, transacción fallida y round-trip de historial en memoria", "Ningún resultado viejo entra al documento y la geometría se evalúa sin Qt", "Perder muestras o introducir IDs dependientes del renderer", "Media", "E01-S03/S04, FR-02 y FR-10"],
+  ["DT-03", "Sistema de herramientas y Single Curve", ["DT-02"], "Unificar la entrada de dibujo", "Acciones compartidas, contexto, cancelación, Bézier de Single Curve y consola básica", "Explorador de candidatos, CLI y rediseño visual", "src/formigars/desktop.py y adaptadores de aplicación y GUI", "Controlador de herramienta, registro, acciones y adaptador de consola", "Toolbar, menú y consola activan el mismo flujo. Un gesto válido confirma una sola curva", "Mouse, pen, duplicados de eventos, escape, foco, cambio de herramienta y resultado tardío", "La operación es reversible y cada vía invoca el mismo caso de uso tipado", "Entrada duplicada de tableta y resultados tras cancelar", "Media", "E01-S04, FR-17"],
+  ["DT-04", "Apariencia y selección de curvas", ["DT-03"], "Configurar el resultado y editar curvas existentes", "Color, ancho, alpha, desvanecimiento, clic, rectángulo, selección múltiple y estilo mixto", "Edición de controles y exportación", "src/formigars/desktop.py, aplicación, render y pruebas GUI", "Grupos de opciones, selección, hit testing y cambio de estilo en lote", "La selección y el estilo mixto son visibles. Una edición en lote se deshace en un paso", "Superposición, tolerancia a distinto zoom, selección rectangular y edición múltiple", "Los defaults afectan futuras curvas y el overlay no ensucia el documento", "Confundir estilo vectorial con indicadores o borrar propiedades mixtas", "Media", "FR-04 y FR-10"],
+  ["DT-05", "Infraestructura de gesto segmentado", ["DT-03"], "Compartir captura, ajuste y confirmación entre estrategias", "Rangos de muestra, diagnósticos, continuidad posicional y comandos de varias curvas", "Políticas funcional y adaptativa específicas", "src/formigars/curves.py, aplicación y pruebas unitarias", "Contrato de estrategia y resultado de ajuste segmentado", "Un gesto de prueba crea curvas seleccionables individualmente como un único comando", "Fixture de segmentos, resto pendiente, fallo parcial y undo/redo", "Los tramos comparten el punto de unión, conservan muestras y se confirman juntos", "Huecos, pérdida de muestras y confirmación parcial", "Media", "E02-S01/S03"],
+  ["DT-06", "Functional Curve", ["DT-05"], "Segmentar donde dejan de ser válidos ambos ejes", "Ejes X/Y, ruido, retrocesos, división y verificación de monotonía del ajuste", "Combinación con Adaptive y familias adicionales", "Motor puro de curvas y adaptador de dibujo", "Estrategia funcional y ajuste con eje independiente monótono", "Una curva vertical, horizontal o aún funcional en el otro eje sigue en un tramo", "Parábola, círculo, semicírculo, S, espiral, duplicados, ruido y retroceso", "Conserva muestras y uniones; la curva ajustada satisface el eje validado", "Confundir histéresis de entrada con validez del modelo", "Alta", "E02-S03, FR-05"],
+  ["DT-07", "Adaptive Curve", ["DT-05"], "Segmentar en función de desviación y complejidad", "Tolerancia de documento, métrica geométrica, último prefijo viable y cálculo definitivo asíncrono", "Selector de familias y estrategias híbridas", "Motor puro de curvas y adaptador de dibujo", "Estrategia adaptativa, distancia geométrica y opción de tolerancia", "Cambiar tolerancia puede modificar tramos, con resultado reproducible a distinto zoom", "Error no monótono, colas cortas, fallos, tolerancias y complejidad acotada", "Cada tramo cumple la tolerancia o se informa inviabilidad sin confirmar parcialmente", "Ajustar por evento o confundir RMSE con distancia máxima", "Alta", "E02-S03, FR-05"],
+  ["DT-08", "Vértices y topología", ["DT-04", "DT-05"], "Seleccionar y crear vértices con referencias consistentes", "Extremos, marcas interiores, cruces y promoción explícita", "Mover todos los bordes, separación completa y regiones", "Dominio, geometría de selección y adaptador de lienzo", "Vertex, incidencias, proyección, intersecciones y comandos de unión", "Una marca conserva la forma y una unión exige confirmación", "Intersección propia, coincidencias independientes, incidencias múltiples y reversión", "Las referencias siguen válidas y las subdivisiones preservan la definición matemática", "Confundir cruces, vértices y puntos de control", "Alta", "E03-S01/S02, FR-03"],
+  ["DT-09", "Snapping y Endpoint", ["DT-08"], "Fijar los extremos externos del gesto", "Distancia visual, candidatos, preview, desempate y coincidencia posicional exacta", "Presets de orientación y contacto", "Geometría, aplicación y adaptador de lienzo", "Búsqueda de candidatos y restricción posicional", "Se puede confirmar sobre un extremo existente o cambiar/cancelar la elección", "Candidatos múltiples, ausentes, extremos externos y revalidación", "La posición confirmada coincide exactamente y el fallo no cambia el documento", "Aceptar un destino obsoleto o aplicar restricciones en cortes internos", "Media", "E03-S01, FR-03"],
+  ["DT-10", "Restricciones avanzadas", ["DT-06", "DT-07", "DT-09"], "Resolver orientación y contacto local", "Smooth G1, Perpendicular, Contact, casos degenerados y combinaciones incompatibles", "Solver global, nuevas familias de presets y contacto por grosor", "Motor de curvas, geometría y controles de los extremos", "Resolución de presets y validación geométrica", "El usuario ve el candidato y el motivo de los conflictos", "Tangentes verticales y nulas, ramas, ángulos, contacto lateral y fallos en ambos extremos", "El resultado verifica posición y orientación requeridas, o informa inviabilidad", "Error de orientación o certificar contacto mediante pocos puntos", "Alta", "E02-S03 y E03-S02"],
+  ["DT-11", "Consolidación", ["DT-10"], "Verificar integración y documentar evidencia", "Regresión, smoke, benchmarks, uso, especificaciones y trazabilidad", "Migrar renderer o prometer soporte sin pruebas", "tools/benchmark_canvas.py, docs y suites afectadas", "Fixtures reproducibles y documentación verificable", "Las herramientas pueden alternarse y operarse por teclado y puntero", "Regresión Windows, smoke GUI y mediciones nativas reproducibles", "Resultados y limitaciones registrados, roadmap actualizado con su HTML y ADR si aplica", "Confundir latencia interna con latencia de presentación", "Media", "Roadmap E01–E03"]
+].map(([id, title, deps, goal, scope, out, files, components, behavior, tests, acceptance, risks, complexity, roadmap]) =>
+  ({id, title, deps, goal, scope, out, files, components, behavior, tests, acceptance, risks, complexity, roadmap, revision: 1}));
+const DECISIONS = [
+  ["architecture", "ARCH-001", "Límites entre herramientas y núcleo", "Alta", ["DT-02","DT-03"], "Separar la evolución de las estrategias del ciclo de vida de la entrada.", "La captura y las reglas de confirmación ya son comunes a las tres herramientas.", "Afecta los contratos del worker, consola, pruebas puras y futuras herramientas.", [
+    ["shared", "Controlador de dibujo con estrategias", "Reutiliza interacción y cancelación; requiere definir el contrato entre estrategia y ajuste."],
+    ["separate", "Clases independientes por herramienta", "Da libertad a cada flujo; obliga a mantener sincronizadas las reglas comunes."]]],
+  ["architecture", "DATA-001", "Vida útil de las muestras y de la referencia visual", "Alta", ["DT-02","DT-04"], "Una captura puede producir varias curvas y necesita seguir disponible para reajuste.", "Referenciar rangos de un gesto conserva la procedencia y permite retirar el overlay sin perder muestras.", "Afecta undo, borrado, futuras agrupaciones y persistencia XML.", [
+    ["gesture", "Gesto compartido e inmutable con rangos por curva", "Evita duplicar los límites; exige conservar el gesto mientras lo use una curva o el historial."],
+    ["per-curve", "Copias de muestras por curva", "Simplifica la consulta local; complica recuperar el gesto completo y duplica límites."]]],
+  ["ui", "UI-001", "Admisión de gestos durante el ajuste de Single Curve", "Media", ["DT-03"], "Un resultado tardío puede aparecer durante un segundo gesto.", "Una solicitud activa simplifica consentimiento y cancelación mientras el worker mantiene fluida la navegación.", "Determina cómo se gestionan solicitudes, cambios de herramienta y confirmaciones.", [
+    ["single", "Un ajuste pendiente, con navegación y cancelación disponibles", "Secuencia visible y fácil de revertir; una serie rápida de trazos puede requerir espera."],
+    ["queue", "Cola ordenada de gestos terminados", "Permite dibujar de corrido; añade revalidación, orden de confirmación y cancelación por gesto."]]],
+  ["ui", "UI-002", "Ubicación de herramientas y opciones", "Media", ["DT-03"], "Los controles contextuales deben poder crecer sin ocultar las acciones frecuentes.", "La toolbar lateral y los grupos superiores liberan espacio horizontal para opciones variables.", "Afecta el viewport y la navegación con teclado.", [
+    ["split", "Toolbar lateral y opciones arriba", "Identifica con claridad la herramienta activa; resta algo de ancho al viewport."],
+    ["top", "Herramientas y opciones en barras superiores", "Mantiene el ancho del lienzo; reduce su altura al mostrar muchos controles."]]],
+  ["ui", "UI-003", "Retirada de la referencia del gesto", "Media", ["DT-04"], "La comparación con el gesto debe ser visible y después dejar libre el lienzo.", "Un temporizador de sesión hace previsible la retirada. El alpha puede cambiar en cualquier momento mientras se muestra la referencia.", "Usa el gesto preservado sin incluir la vista en historial ni en el futuro XML.", [
+    ["fade", "Desvanecimiento configurable desde Preferencias", "Reduce acumulación; las comparaciones prolongadas necesitan ajustar la duración."],
+    ["hold", "Mantener hasta la siguiente acción de edición", "Da tiempo para comparar; la duración depende de la interacción."]]],
+  ["selection", "SEL-001", "Semántica del rectángulo de selección", "Media", ["DT-04"], "Una curva puede quedar parcialmente dentro del área o solo compartir su cota.", "Contención completa ofrece una primera operación fácil de anticipar con teclado y puntero.", "Afecta pruebas de curvas superpuestas, selección múltiple y futura edición por lotes.", [
+    ["contain", "Contención completa de la geometría", "Es predecible; las curvas largas requieren un rectángulo amplio."],
+    ["direction", "Contención o cruce según la dirección del arrastre", "Permite operaciones rápidas en zonas densas; requiere indicación visible de la modalidad."]]],
+  ["selection", "SEL-002", "Prioridad de clic y acceso a vértices", "Media", ["DT-04","DT-08"], "Un clic puede alcanzar varias curvas o un vértice cercano.", "Priorizar vértices dentro de su tolerancia y medir el resto por distancia permite anticipar el candidato con hover.", "Desempata curvas coincidentes por orden de dibujo e ID. Mantiene tolerancia en píxeles lógicos.", [
+    ["nearest", "Vértice primero, después distancia y orden visual", "Favorece la intención cerca de un extremo; el indicador previo es importante."],
+    ["stack", "Vértice primero, después orden visual y ciclo de candidatos", "Encuentra objetos ocultos por otros; agrega interacción y estado de ciclaje."]]],
+  ["selection", "TOP-001", "Crear un vértice interior sin cambiar la geometría", "Alta", ["DT-08"], "Una marca interior puede operar como destino y más tarde participar en una unión.", "Referenciar la posición paramétrica preserva forma e ID hasta que sea necesario dividir exactamente.", "Afecta curvas incidentes, identidad y futuras regiones.", [
+    ["reference", "Marca paramétrica mediante un modo explícito", "Evita una edición topológica incidental; las operaciones de unión deben saber materializarla."],
+    ["split", "Subdivisión analítica al crear el vértice", "Deja las incidencias listas; cada marca modifica las referencias del documento."]]],
+  ["selection", "TOP-002", "Cruce geométrico, unión y separación", "Alta", ["DT-08","DT-09"], "Un cruce o una coincidencia visual puede representar objetos que el usuario quiere mantener independientes.", "Promover explícitamente un cruce a un vértice compartido permite conservar identidad y deshacer la operación.", "Una futura separación de una, varias o todas las incidencias mantendrá la misma posición y deberá resolver sus restricciones.", [
+    ["explicit", "Cruces como candidatos y unión explícita reversible", "Conserva objetos independientes; requiere un paso adicional para unir."],
+    ["offer", "Ofrecer unión al confirmar un snap sobre un cruce", "Ahorra navegación sin fusionar por coincidencia; vuelve más complejo el flujo de snapping."]]],
+  ["fitting", "FIT-001", "Criterio funcional y representación", "Alta", ["DT-06"], "El reverso de un eje puede ocurrir mientras el otro sigue siendo válido.", "Un eje monótono certificado en un ajuste paramétrico reutiliza la representación y evita retrocesos artificiales.", "Afecta los cortes, el reajuste y la compatibilidad con restricciones externas.", [
+    ["parametric", "Monotonía por eje y ajuste paramétrico restringido", "Se integra al núcleo; reduce el espacio de ajustes disponibles."],
+    ["explicit", "Almacenar una función explícita en el eje elegido", "Codifica la propiedad directamente; requiere un adaptador de modelo para herramientas comunes."]]],
+  ["fitting", "FIT-002", "Error de segmentación adaptativa", "Alta", ["DT-07"], "El error medio puede aceptar un tramo con una desviación local grande.", "Medir máxima distancia de muestra a curva en unidades de documento hace interpretable la tolerancia y la mantiene estable ante el zoom.", "Determina cómo se comparan prefijos y cómo se diagnostican errores al final.", [
+    ["max", "Desviación máxima geométrica y RMSE como diagnóstico", "Controla todos los puntos capturados; es sensible a muestras aisladas."],
+    ["combined", "Umbral RMSE con un límite máximo adicional", "Separa fidelidad típica y picos; agrega un parámetro y necesita explicar ambos presupuestos."]]],
+  ["fitting", "FIT-003", "Complejidad de Adaptive Curve", "Media", ["DT-07"], "Un ajuste sin límite de grados de libertad puede evitar cortes a costa de formas difíciles de editar.", "Una Bézier cúbica por segmento reutiliza el ajuste y fija un costo comprensible.", "Afecta fluidez, número de segmentos y comportamiento de la tolerancia.", [
+    ["cubic", "Bézier cúbica con complejidad fija", "Interfaz simple y resultados comparables; algunos trazos requieren más segmentos."],
+    ["levels", "Dos niveles de complejidad expuestos", "Da control sobre el compromiso entre tramos y controles; amplía interfaz y pruebas."]]],
+  ["fitting", "FIT-004", "Estabilización de los cortes funcionales", "Media", ["DT-06"], "Un temblor breve puede invalidar transitoriamente ambos ejes y generar cortes pequeños.", "La histéresis mantiene intacta la procedencia y aplaza un corte hasta disponer de evidencia suficiente para confirmarlo.", "Afecta sensibilidad al pulso y el retardo con que aparece el corte provisional.", [
+    ["hysteresis", "Histéresis sobre una copia de trabajo", "Evita cortes ante retrocesos breves; requiere validar de nuevo la curva definitiva."],
+    ["resample", "Remuestreo por longitud antes de detectar cortes", "Reduce dependencia de la velocidad del puntero; puede suavizar detalles chicos."]]],
+  ["geometry", "GEO-001", "Continuidad de las uniones internas", "Alta", ["DT-05","DT-10"], "Los cortes deben compartir posición y pueden corresponder a esquinas intencionales.", "La continuidad posicional conserva las esquinas y evita imponer un criterio que invalide monotonía o error.", "Los presets de inicio y fin aplican solo a los extremos exteriores del gesto.", [
+    ["g0", "Continuidad posicional G0", "Preserva esquinas; una unión suave requiere una etapa adicional de edición."],
+    ["g1", "G1 cuando se pueda verificar además de G0", "Suaviza transiciones; necesita criterios de detección de esquinas y revalidación."]]],
+  ["geometry", "GEO-002", "Política ante restricciones inviables", "Alta", ["DT-09","DT-10"], "El candidato puede faltar o dos restricciones elegidas pueden resultar incompatibles.", "Conservar las restricciones duras y pedir una elección explícita evita confirmar otra geometría.", "Afecta cancelación, consola, diagnósticos y atomicidad.", [
+    ["hard", "Informar el conflicto y ofrecer cambiar, pasar a Free o cancelar", "Mantiene la intención; una operación inviable requiere intervención."],
+    ["preview", "Proponer ajuste alternativo para confirmar explícitamente", "Facilita rescatar el gesto; exige mostrar cuáles restricciones cambiarían."]]],
+  ["geometry", "GEO-003", "Alcance verificable de Contact", "Alta", ["DT-10"], "Un punto coincidente puede esconder un atravesamiento cerca de la unión.", "Verificar lado local sobre una rama regular captura el comportamiento unilateral sin exigir tangencia.", "Contacto se define sobre la línea central. Una rama ambigua requiere elección o un diagnóstico.", [
+    ["regular", "Contacto unilateral certificado en puntos regulares", "Ofrece una garantía clara; puede rechazar degeneraciones y esquinas ambiguas."],
+    ["phased", "Comenzar en rectas y ampliar luego a curvas regulares", "Reduce el primer conjunto de casos; limita el uso inicial del preset."]]],
+  ["geometry", "HIST-001", "Unidad de Undo para un gesto segmentado", "Alta", ["DT-05"], "Un gesto puede crear varias curvas que después se seleccionan por separado.", "La creación atómica por gesto mantiene uniones y referencias coherentes al deshacer y rehacer.", "Las ediciones posteriores pueden operar por curva o por selección múltiple.", [
+    ["gesture", "Una operación para el gesto completo", "Deshace la intención de dibujo de una vez; requiere seleccionar después para eliminar un solo tramo."],
+    ["segment", "Operaciones por segmento con confirmación explícita de cada tramo", "Permite aprobar tramos por separado; modifica el flujo de dibujo y las reglas de unión y reversión."]]],
+  ["performance", "PERF-001", "Cadencia del trabajo durante el gesto", "Media", ["DT-07"], "Reajustar con cada evento puede hacer competir el cálculo con la captura.", "Previsualizar el trazo y calcular el resultado definitivo al soltar ofrece una línea base fácil de medir.", "Afecta cantidad de solicitudes, descarte y percepción de latencia.", [
+    ["release", "Preview de gesto y ajuste definitivo asíncrono al soltar", "Mantiene predecible la captura; los cortes definitivos se ven al final."],
+    ["preview", "Reajuste provisional a frecuencia limitada en segundo plano", "Anticipa cortes; requiere límites y descarte más estrictos."]]]
+].map(([section, id, title, impact, stages, problem, reason, effects, alternatives]) => ({
+  section, id, title, impact, stages, problem, reason, effects, revision: 1,
+  recommended: alternatives[0][0],
+  options: alternatives.map(([value, label, tradeoff]) => ({value, label, tradeoff}))
+}));
+const PARAMETERS = {
+  "UI-003": [{key: "seconds", label: "Duración inicial de la referencia (segundos)", type: "range", min: 0, max: 60, step: 1, recommend: 5, when: ["fade"]}],
+  "FIT-002": [{key: "tolerance", label: "Tolerancia inicial en unidades de documento", type: "number", min: 0.01, max: 1000, step: "any", recommend: 2}],
+  "PERF-001": [{key: "rate", label: "Frecuencia provisional máxima (Hz)", type: "number", min: 1, max: 60, step: 1, recommend: 15, when: ["preview"]}]
+};
+const PLAN_TEXT = [
+  ["Resumen ejecutivo", "Introducir Single Curve, selección, Functional Curve, Adaptive Curve y restricciones sobre la PoC actual, mediante etapas funcionales y revisables. La autorización de alcance se elige en este formulario."],
+  ["Estado actual de la implementación", "Canvas convierte coordenadas fraccionarias, capta posiciones de mouse y muestra un path temporal. FitTask ajusta una Bézier cúbica y devuelve 128 puntos, descartando resultados de generaciones anteriores. Escape cierra la ventana. Aún faltan el documento editable, tiempos de captura, selección, identidad y comandos reversibles."],
+  ["Componentes existentes reutilizables", "Reusar QGraphicsView/QGraphicsScene, transformaciones de viewport, QThreadPool y pruebas GUI. Mantener fit_curve, Fit.evaluate, chord_parameters y errors en NumPy/SciPy. El motor experimental ya tiene recta, Bézier y spline."],
+  ["Problemas arquitectónicos detectados", "La PoC mezcla evento, operación y representación. La referencia queda como elemento de escena y se descarta el Fit que la generó. Un ID de generación sirve para una solicitud de UI y no como ID de curva. No registrar una muestra enviada como si fuera una curva aceptada."],
+  ["Arquitectura propuesta", "Adaptadores de escritorio delgados y aplicación con herramientas, comandos y documento puro. Mantener Qt para eventos, opciones, representación y señales del worker. Separar estrategia de segmentación y ajustador, sin introducir protocolos que no tengan consumidores."],
+  ["Diagrama de componentes y dependencias", "Qt (lienzo, toolbar, menú, consola) → aplicación (herramienta, comandos) → dominio (documento, geometría, estilos). Aplicación → motor puro (segmentar, ajustar, validar). Documento y previews → adaptador de render Qt. El núcleo no importa Qt."],
+  ["Flujo de eventos desde el dispositivo hasta el documento", "Dispositivo → normalización y coordenadas de documento → captura ordenada con tiempo relativo → preview → instantánea → worker → validación de generación y precondiciones → comando atómico → render. Escape, pérdida de foco y cambio de herramienta cancelan la interacción incompleta."],
+  ["Modelo de datos propuesto", "Gesto inmutable con ID y muestras ordenadas; cada curva referencia su rango, tiene ID estable, Fit y estilo propios. Las incidencias de vértices pueden identificar inicio, fin o parámetro interior. Un cruce geométrico tiene ramas candidatas y una unión topológica tiene identidad compartida."],
+  ["Clasificación de estados y responsabilidades", "Documento: geometría, estilos, procedencia, vértices e incidencias; historial y futuro XML. Aplicación: defaults, atajos y herramienta. Vista: zoom, pan, alpha y duración. Interacción: gesto, hover, selección y candidatos. Datos derivados: overlays, cotas y cachés; regenerables y fuera del historial."],
+  ["Diseño del sistema de herramientas", "Un registro y un controlador de herramienta activa despachan eventos a captura o selección, administran cursor, ciclo de activación y cancelación. Compartir casos de uso tipados entre toolbar, menú y consola. Distinguir eventos de pen de los eventos de mouse sintetizados."],
+  ["Diseño de la toolbar y opciones contextuales", "Toolbar lateral con acciones mutuamente excluyentes, foco, nombre y shortcut visible en tooltip. Barra contextual con grupos reutilizables de apariencia, referencia, ajuste, segmentación y restricciones. Estilos de curvas seleccionadas conservan estados mixtos; editar un campo no sustituye los demás."],
+  ["Diseño del sistema de segmentación", "Una estrategia recibe un gesto y devuelve tramos con rangos, ajustes y diagnósticos. Mantener el orden y conservar la cola pendiente. Dos tramos consecutivos comparten el punto de unión. Los extremos elegidos externamente se aplican al gesto entero."],
+  ["Análisis matemático de Functional Curve", "La monotonía estricta de X o Y a lo largo del recorrido es suficiente para que la geometría sea función del eje independiente. Coordenadas repetidas con distintas ordenadas invalidan ese eje para el modelo interpolado. Separar histéresis de validez, colapsar duplicados solo en la copia de trabajo y dividir cuando fallen ambos ejes. En Bézier, ordenar los controles en el eje independiente es una condición suficiente de monotonía; validar la curva final."],
+  ["Análisis matemático de Adaptive Curve", "Usar distancia máxima de muestra a curva, expresada en coordenadas de documento, y RMSE como diagnóstico. Evaluar extremos y mínimos interiores de distancia para los modelos iniciales. Mantener el último ajuste aceptable; el error puede disminuir con una muestra nueva. Limitar el modelo a Bézier cúbica, verificar también el último tramo y separar preview de resultado definitivo."],
+  ["Diseño del sistema de restricciones geométricas", "Free no añade condición. Endpoint impone posición exacta. Smooth impone tangentes orientadas y G1 sin cúspides. Perpendicular verifica producto escalar nulo en una rama elegida. Contact exige coincidencia y permanencia en el mismo lado de la rama regular en un entorno local de la unión. Distinguir destino, posición, orientación, contacto y snapping. Rechazar derivadas degeneradas, combinaciones inviables y casos donde la condición no se pueda verificar."],
+  ["Diseño de selección e hit testing", "Filtrar por cotas, medir distancia sobre geometría con tolerancia visual y considerar grosor. Priorizar vértices; ordenar empates por orden de dibujo e ID. Shift agrega y Ctrl alterna. Separar hover, selección, rectángulo y snapping del render exportable. Proyectar marcas interiores; promover cruces explícitamente con subdivisión exacta y referencias válidas."],
+  ["Estrategia de Undo/Redo", "Crear uno o varios tramos mediante una transacción por gesto. Agrupar arrastre de controles y editar color o ancho en lote como una sola operación. Prever eliminación reversible; validar referencias antes de quitar o dividir. Selección, zoom, alpha y herramienta no ensucian el documento."],
+  ["Estrategia de rendimiento", "Medir captura, pintura interna, cálculo, confirmación, hit testing, snapping y segmentación por separado. Variar número de curvas y longitud de gesto, registrar p50/p95/p99, Qt, equipo y viewport. Reusar cotas y cachés por revisión; introducir índice espacial con evidencia. El p95 histórico del zoom de estrés fue 20,940 ms frente a 16,67 ms propuestos, sin medir presentación real."],
+  ["Estructura propuesta de directorios y archivos", "Evolucionar src/formigars/desktop.py y curves.py; introducir dominio, aplicación y geometría pura cuando aparezcan consumidores. Mantener pruebas puras en tests/unit y las de interacción en tests/gui."],
+  ["Archivos existentes que deberían modificarse", "Cuando se aprueben las etapas, adaptar desktop.py, curves.py, pruebas, benchmark y especificaciones pertinentes. Reflejar cambios de planificación aprobados en el roadmap y regenerar su HTML. Registrar un ADR si la decisión consolida o sucede a una anterior."],
+  ["Dependencias nuevas", "Las alternativas recomendadas utilizan Python, PySide6, NumPy, SciPy y pytest-qt existentes. El formulario utiliza HTML, CSS y JavaScript vanilla."],
+  ["Plan incremental de implementación", "Consultar las fichas DT-01 a DT-11 en Etapas. Cada ficha indica dependencias y trazabilidad con el roadmap. La autorización solo surge de las etapas elegidas y revisadas."],
+  ["Matriz de pruebas", "Caracterizar antes de extraer; comprobar dispositivos, eventos incompletos, zoom, degeneración, repetidos, coordenadas negativas y escalas. Probar parábola, S, circunferencia, espiral, retrocesos, tolerancias, último tramo, perpendicularidad, contacto unilateral, conflicto, selección y undo/redo. Ejecutar regresión, smoke GUI y benchmarks en las etapas correspondientes."],
+  ["Riesgos técnicos y medidas de mitigación", "Congelar muestras y devolver Fit puro para evitar geometría derivada como fuente de verdad. Identidad estable, comandos atómicos y validación de referencias protegen futuras regiones. Versionar los trabajos y descartar resultados obsoletos. Evitar solvers o índices globales antes de medir."],
+  ["Decisiones pendientes de aprobación", "Consultar las fichas de revisión. Todas las recomendaciones arrancan pendientes. Los valores numéricos sugeridos son propuestas iniciales sujetas a validación; las etapas no se autorizan por defecto."]
+];
+const STATUSES = {pending: "Pendiente de revisión", recommended: "Aprobada según recomendación", modified: "Aprobada con modificaciones", postponed: "Pospuesta", reformulate: "Requiere reformulación"};
+const STAGE_STATUSES = {pending: "Pendiente de revisión", approved: "Aprobada", modified: "Aprobada con modificaciones", postponed: "Pospuesta", reformulate: "Requiere reformulación"};
+const $ = id => document.getElementById(id);
+const decisionViews = new Map();
+const sectionViews = new Map();
+const stageViews = new Map();
+const option = (select, value, label) => select.add(new Option(label, value));
+const entries = (select, values) => Object.entries(values).forEach(([key, label]) => option(select, key, label));
+const params = decision => PARAMETERS[decision.id] || [];
+const defaults = decision => Object.fromEntries(params(decision).map(field => [field.key, field.recommend]));
+const active = (field, value) => !field.when || field.when.includes(value);
+const baseDecision = decision => ({
+  revision: decision.revision, value: decision.recommended, parameters: defaults(decision),
+  status: "pending", custom: "", notes: "", touched: false
+});
+const baseStage = stage => ({revision: stage.revision, status: "pending", notes: "", selected: false});
+const blank = () => ({
+  decisions: Object.fromEntries(DECISIONS.map(item => [item.id, baseDecision(item)])),
+  stages: Object.fromEntries(STAGES.map(item => [item.id, baseStage(item)])),
+  limit: "", theme: "auto", conflicts: []
+});
+let state = blank();
+let previous = null;
+let savedStatus = "";
+let previewMode = "";
+let previewOriginal = "";
+let previewStale = false;
+const STORAGE_KEY = "formigars.review.drawing-tools";
+const has = (object, key) => Object.hasOwn(object, key);
+const validValue = (decision, value) => value === "custom" || decision.options.some(item => item.value === value);
+const validNumber = (field, value) => typeof value === "number" && Number.isFinite(value) &&
+  value >= field.min && value <= field.max && (field.step !== 1 || Number.isInteger(value));
+const modified = (decision, answer) => answer.value !== decision.recommended ||
+  params(decision).some(field => active(field, answer.value) && answer.parameters[field.key] !== field.recommend);
+const approved = answer => answer.status === "recommended" || answer.status === "modified";
+const complete = (decision, answer) => (answer.value !== "custom" || Boolean(answer.custom.trim())) &&
+  params(decision).every(field => !active(field, answer.value) || validNumber(field, answer.parameters[field.key]));
+const decisionName = decision => THEMES.find(([id]) => id === decision.section)[1];
+const answerLabel = (decision, answer) => answer.value === "custom"
+  ? "Alternativa personalizada" : decision.options.find(item => item.value === answer.value).label;
+const isRecord = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const asText = value => typeof value === "string" ? value : "";
+const normalize = text => String(text).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function button(label, action) {
+  const node = element("button", label);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+
+function field(label, control) {
+  const node = element("label", label, "field");
+  node.append(control);
+  return node;
+}
+
+function definitionList(pairs) {
+  const list = element("dl");
+  for (const [key, value] of pairs) list.append(element("dt", key), element("dd", value));
+  return list;
+}
+
+function link(parent, label, id) {
+  const anchor = element("a", label);
+  anchor.href = "#" + id;
+  anchor.addEventListener("click", () => {
+    for (let node = $(id); node; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
+  });
+  parent.append(anchor);
+}
+
+function scopeResult() {
+  const selected = STAGES.filter(stage => state.stages[stage.id].selected);
+  const errors = [];
+  const blockers = new Set();
+  const warnings = [];
+  const limitIndex = STAGES.findIndex(stage => stage.id === state.limit);
+  const selectedIds = new Set(selected.map(stage => stage.id));
+  if (selected.length && limitIndex < 0) errors.push("Elegí la etapa límite para el alcance seleccionado.");
+  for (const stage of selected) {
+    const answer = state.stages[stage.id];
+    if (!["approved", "modified"].includes(answer.status)) errors.push(stage.id + " necesita aprobación explícita.");
+    if (answer.status === "modified" && !answer.notes.trim()) errors.push(stage.id + " necesita describir sus modificaciones.");
+    if (limitIndex >= 0 && STAGES.indexOf(stage) > limitIndex) errors.push(stage.id + " supera el límite elegido.");
+    for (const dependency of stage.deps) {
+      if (!selectedIds.has(dependency)) errors.push(stage.id + " requiere incluir y aprobar " + dependency + ".");
+    }
+    for (const decision of DECISIONS.filter(item => item.stages.includes(stage.id))) {
+      const response = state.decisions[decision.id];
+      if (!approved(response) || !complete(decision, response)) {
+        errors.push(stage.id + " requiere resolver " + decision.id + " (" + STATUSES[response.status] + ").");
+        blockers.add(decision.id);
+      } else if (response.value === "custom") {
+        const note = decision.id + " usa una alternativa personalizada; respetá sus condiciones al implementar.";
+        if (!warnings.includes(note)) warnings.push(note);
+      }
+    }
+  }
+  if (selectedIds.has("DT-10") && state.decisions["GEO-001"].value === "g1") {
+    warnings.push("Verificar que la continuidad G1 elegida siga respetando la monotonía y la tolerancia de los tramos.");
+  }
+  return {selected, errors, blockers, warnings, authorized: errors.length ? [] : selected};
+}
+
+function exportState() {
+  return {
+    planId: PLAN.id, planVersion: PLAN.version, schemaVersion: PLAN.schema, exportedAt: new Date().toISOString(),
+    decisions: state.decisions, stages: state.stages, limit: state.limit, theme: state.theme,
+    authorizedStages: scopeResult().authorized.map(stage => stage.id), incompatibleResponses: state.conflicts
+  };
+}
+
+function restoreData(data) {
+  if (!isRecord(data) || data.planId !== PLAN.id || data.schemaVersion !== PLAN.schema ||
+      !Number.isInteger(data.planVersion) || !isRecord(data.decisions) || !isRecord(data.stages)) {
+    throw new Error("El JSON no corresponde a un formato compatible del plan " + PLAN.id + ".");
+  }
+  const next = blank();
+  const report = data.planVersion === PLAN.version ? [] : ["Versión de origen " + data.planVersion + ". Se verifica cada respuesta por ID y revisión."];
+  if (Array.isArray(data.incompatibleResponses)) next.conflicts = data.incompatibleResponses.slice();
+  function conflict(id, original, reason) {
+    next.conflicts.push({id, reason, original});
+    report.push(id + " · " + reason);
+  }
+  for (const [id, original] of Object.entries(data.decisions)) {
+    const decision = DECISIONS.find(item => item.id === id);
+    if (!decision || !isRecord(original)) {
+      conflict(id, original, "Decisión desconocida o respuesta inválida.");
+      continue;
+    }
+    const answer = next.decisions[id];
+    answer.notes = asText(original.notes);
+    if (original.revision !== decision.revision || !validValue(decision, original.value)) {
+      conflict(id, original, "Cambió el significado o la alternativa. La decisión queda pendiente.");
+      continue;
+    }
+    if (!isRecord(original.parameters) || params(decision).some(field =>
+      !has(original.parameters, field.key) || (original.parameters[field.key] !== null &&
+      !validNumber(field, original.parameters[field.key])))) {
+      conflict(id, original, "Los parámetros ya no son compatibles. La decisión queda pendiente.");
+      continue;
+    }
+    answer.value = original.value;
+    answer.custom = asText(original.custom);
+    for (const key of Object.keys(answer.parameters)) answer.parameters[key] = original.parameters[key];
+    answer.touched = original.touched === true || modified(decision, answer) || Boolean(answer.custom);
+    if (!has(STATUSES, original.status)) {
+      conflict(id, original, "Estado de revisión desconocido.");
+    } else if (approved(original) && (!complete(decision, answer) ||
+      (original.status === "modified") !== modified(decision, answer))) {
+      conflict(id, original, "La aprobación no coincide con los valores recuperados.");
+    } else {
+      answer.status = original.status;
+    }
+  }
+  for (const [id, original] of Object.entries(data.stages)) {
+    const stage = STAGES.find(item => item.id === id);
+    if (!stage || !isRecord(original)) {
+      conflict(id, original, "Etapa desconocida o respuesta inválida.");
+      continue;
+    }
+    next.stages[id].notes = asText(original.notes);
+    if (original.revision !== stage.revision || !has(STAGE_STATUSES, original.status)) {
+      conflict(id, original, "Cambió la etapa o su estado. La aprobación queda pendiente.");
+      continue;
+    }
+    next.stages[id].status = original.status;
+    next.stages[id].selected = original.selected === true;
+  }
+  if (STAGES.some(stage => stage.id === data.limit)) next.limit = data.limit;
+  else if (data.limit) conflict("Límite", data.limit, "El límite anterior ya no existe.");
+  if (["auto", "light", "dark"].includes(data.theme)) next.theme = data.theme;
+  return {next, report};
+}
+
+function announce(message) {
+  $("message").textContent = message;
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({current: exportState(), previous}));
+    savedStatus = "Guardado automático local activo.";
+  } catch {
+    savedStatus = "Guardado automático no disponible. Exportá el JSON para conservar la revisión.";
+  }
+  $("storage-status").textContent = savedStatus;
+  $("recover").disabled = !previous;
+}
+
+function showReport(report = []) {
+  const lines = [...report];
+  if (state.conflicts.length) lines.push("Respuestas incompatibles conservadas en el JSON:", JSON.stringify(state.conflicts, null, 2));
+  $("import-log").hidden = !lines.length;
+  $("import-details").textContent = lines.join("\n");
+}
+
+function updatePreview() {
+  const hasPreview = Boolean($("markdown").value.trim());
+  $("copy").disabled = !hasPreview || previewStale;
+  $("download").disabled = !hasPreview || previewStale;
+  $("preview-status").textContent = previewStale ? "La revisión cambió. Regenerá el Markdown antes de copiar o descargar."
+    : hasPreview && $("markdown").value !== previewOriginal ? "La previsualización contiene ediciones manuales." : "";
+}
+
+function changed() {
+  if (previewMode || $("markdown").value) previewStale = true;
+  updatePreview();
+  refresh();
+  save();
+}
+
+function changeDecision(decision, edit) {
+  const answer = state.decisions[decision.id];
+  edit(answer);
+  answer.touched = true;
+  if (approved(answer)) answer.status = "pending";
+  changed();
+}
+
+function setStatus(decision, status) {
+  const answer = state.decisions[decision.id];
+  if (status === "approve") {
+    if (!complete(decision, answer)) {
+      decisionViews.get(decision.id).feedback.textContent = "Completá la alternativa personalizada y los parámetros válidos para aprobar.";
+      refresh();
+      return;
+    }
+    answer.status = modified(decision, answer) ? "modified" : "recommended";
+  } else {
+    answer.status = status;
+  }
+  decisionViews.get(decision.id).feedback.textContent = "";
+  changed();
+}
+
+function resetRecommendation(decision) {
+  const answer = state.decisions[decision.id];
+  state.decisions[decision.id] = {...baseDecision(decision), notes: answer.notes};
+  changed();
+}
+
+function bulk(section, action) {
+  let count = 0;
+  for (const decision of DECISIONS.filter(item => !section || section === item.section)) {
+    const answer = state.decisions[decision.id];
+    if (answer.touched || modified(decision, answer) || answer.custom || answer.notes.trim()) continue;
+    if (action === "accept" && answer.status === "pending" && complete(decision, answer)) {
+      answer.status = "recommended";
+      count++;
+    }
+    if (action === "restore" && answer.status !== "pending") {
+      state.decisions[decision.id] = baseDecision(decision);
+      count++;
+    }
+  }
+  $("matches").textContent = "";
+  changed();
+  const label = action === "accept" ? "Recomendaciones aprobadas" : "Respuestas restauradas";
+  $("matches").textContent += " · " + label + " " + count + ".";
+  announce(label + " " + count + ".");
+}
+
+function mountDecision(decision) {
+  const card = element("details", undefined, decision.impact === "Alta" ? "card high" : "card");
+  card.id = decision.id;
+  const summary = element("summary", decision.id + " · " + decision.title);
+  const badge = element("span", "", "badge");
+  summary.append(badge);
+  card.append(summary, element("p", decision.problem), definitionList([
+    ["Impacto", decision.impact + ". " + decision.effects],
+    ["Etapas", decision.stages.join(", ")],
+    ["Recomendación", decision.reason]
+  ]));
+  const dependencies = element("p", "Etapas relacionadas ");
+  for (const id of decision.stages) link(dependencies, id + " ", id);
+  card.append(dependencies);
+  const choices = element("fieldset", undefined, "options");
+  choices.append(element("legend", "Alternativas"));
+  const suggested = decision.options.find(item => item.value === decision.recommended);
+  choices.append(element("p", "Recomendada · " + suggested.label, "muted"));
+  const current = element("p", "", "muted");
+  choices.append(current);
+  const radios = new Map();
+  for (const item of [...decision.options, {value: "custom", label: "Alternativa personalizada"}]) {
+    const input = element("input");
+    input.type = "radio";
+    input.name = decision.id;
+    input.value = item.value;
+    input.addEventListener("change", () => changeDecision(decision, answer => { answer.value = item.value; }));
+    const label = element("label");
+    label.append(input, " " + item.label);
+    if (item.tradeoff) label.append(element("small", item.tradeoff));
+    choices.append(label);
+    radios.set(item.value, input);
+  }
+  card.append(choices);
+  const custom = element("textarea");
+  custom.rows = 2;
+  custom.addEventListener("input", () => changeDecision(decision, answer => { answer.custom = custom.value; }));
+  const customField = field("Describí la alternativa", custom);
+  card.append(customField);
+  const paramViews = new Map();
+  for (const item of params(decision)) {
+    const input = element("input");
+    input.type = "number";
+    input.min = item.min;
+    input.max = item.max;
+    input.step = item.step;
+    const wrapper = field(item.label, input);
+    card.append(wrapper);
+    let slider;
+    if (item.type === "range") {
+      slider = element("input");
+      slider.type = "range";
+      slider.min = item.min;
+      slider.max = item.max;
+      slider.step = item.step;
+      slider.setAttribute("aria-label", item.label + " (deslizador)");
+      wrapper.append(slider);
+      slider.addEventListener("input", () => changeDecision(decision, answer => { answer.parameters[item.key] = slider.valueAsNumber; }));
+    }
+    input.addEventListener("input", () => changeDecision(decision, answer => {
+      answer.parameters[item.key] = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : null;
+    }));
+    paramViews.set(item.key, {input, wrapper, slider});
+  }
+  const notes = element("textarea");
+  notes.rows = 2;
+  notes.addEventListener("input", () => { state.decisions[decision.id].notes = notes.value; changed(); });
+  card.append(field("Observaciones para " + decision.id, notes));
+  const actions = element("div", undefined, "row");
+  const approve = button("Aprobar selección", () => setStatus(decision, "approve"));
+  const accept = button("Aceptar recomendación", () => {
+    if (modified(decision, state.decisions[decision.id]) &&
+        !confirm("¿Aplicar la recomendación de " + decision.id + " y reemplazar la selección actual?")) return;
+    resetRecommendation(decision);
+    setStatus(decision, "approve");
+  });
+  actions.append(approve, accept, button("Restaurar recomendación", () => {
+    if (modified(decision, state.decisions[decision.id]) && !confirm("¿Restaurar los valores de " + decision.id + "?")) return;
+    resetRecommendation(decision);
+  }), button("Posponer", () => setStatus(decision, "postponed")),
+  button("Solicitar reformulación", () => setStatus(decision, "reformulate")),
+  button("Dejar pendiente", () => setStatus(decision, "pending")));
+  const feedback = element("p", "", "warning");
+  feedback.setAttribute("role", "status");
+  card.append(actions, feedback);
+  decisionViews.set(decision.id, {card, badge, current, radios, custom, customField, notes, paramViews, feedback});
+  return card;
+}
+
+function stagePairs(stage) {
+  return [["Objetivo", stage.goal], ["Alcance", stage.scope], ["Fuera de alcance", stage.out],
+    ["Dependencias", stage.deps.join(", ") || "Base existente de E01-S01"],
+    ["Archivos o módulos afectados", stage.files], ["Componentes", stage.components],
+    ["Comportamiento observable", stage.behavior], ["Pruebas", stage.tests],
+    ["Criterios de aceptación", stage.acceptance], ["Riesgos", stage.risks],
+    ["Complejidad estimada", stage.complexity], ["Trazabilidad", stage.roadmap]];
+}
+
+function mountStage(stage) {
+  const card = element("details", undefined, "card");
+  card.id = stage.id;
+  const summary = element("summary", stage.id + " · " + stage.title);
+  const badge = element("span", "", "badge");
+  summary.append(badge);
+  card.append(summary, definitionList(stagePairs(stage)));
+  const decisions = element("p", "Decisiones requeridas ");
+  const required = DECISIONS.filter(item => item.stages.includes(stage.id));
+  for (const decision of required) {
+    link(decisions, decision.id + " ", decision.id);
+    decisions.lastChild.addEventListener("click", clearFilters);
+  }
+  if (!required.length) decisions.append("Verificar aprobación de los prerrequisitos.");
+  card.append(decisions);
+  const status = element("select");
+  entries(status, STAGE_STATUSES);
+  status.addEventListener("change", () => { state.stages[stage.id].status = status.value; changed(); });
+  const notes = element("textarea");
+  notes.rows = 2;
+  notes.addEventListener("input", () => { state.stages[stage.id].notes = notes.value; changed(); });
+  const selected = element("input");
+  selected.type = "checkbox";
+  selected.addEventListener("change", () => { state.stages[stage.id].selected = selected.checked; changed(); });
+  const label = element("label");
+  label.append(selected, " Incluir " + stage.id + " en la próxima ejecución");
+  card.append(field("Revisión de " + stage.id, status), field("Observaciones de " + stage.id, notes), label);
+  stageViews.set(stage.id, {card, badge, status, notes, selected});
+  return card;
+}
+
+function clearFilters() {
+  for (const id of ["search", "filter-status", "filter-section", "filter-stage", "filter-impact"]) $(id).value = "";
+  for (const id of ["filter-changed", "filter-notes"]) $(id).checked = false;
+  refresh();
+}
+
+function refresh() {
+  const theme = state.theme;
+  document.documentElement.dataset.theme = theme;
+  $("theme").value = theme;
+  const statusCounts = Object.fromEntries(Object.keys(STATUSES).map(key => [key, 0]));
+  const filter = {query: normalize($("search").value.trim()), status: $("filter-status").value,
+    section: $("filter-section").value, stage: $("filter-stage").value, impact: $("filter-impact").value,
+    modified: $("filter-changed").checked, notes: $("filter-notes").checked};
+  let count = 0;
+  for (const section of sectionViews.values()) section.visible = 0;
+  for (const decision of DECISIONS) {
+    const answer = state.decisions[decision.id];
+    const view = decisionViews.get(decision.id);
+    statusCounts[answer.status]++;
+    const differs = modified(decision, answer);
+    view.badge.textContent = STATUSES[answer.status] + (differs ? " · Valor modificado" : "");
+    view.current.textContent = "Seleccionada · " + answerLabel(decision, answer);
+    for (const [value, radio] of view.radios) radio.checked = answer.value === value;
+    view.customField.hidden = answer.value !== "custom";
+    view.custom.disabled = view.customField.hidden;
+    syncValue(view.custom, answer.custom);
+    syncValue(view.notes, answer.notes);
+    for (const item of params(decision)) {
+      const viewParam = view.paramViews.get(item.key);
+      viewParam.wrapper.hidden = !active(item, answer.value);
+      viewParam.input.disabled = viewParam.wrapper.hidden;
+      if (viewParam.slider) {
+        viewParam.slider.disabled = viewParam.wrapper.hidden;
+        syncValue(viewParam.slider, answer.parameters[item.key] ?? item.recommend);
+      }
+      if (document.activeElement !== viewParam.input) syncValue(viewParam.input, answer.parameters[item.key] ?? "");
+    }
+    const searchable = normalize([decision.id, decision.title, decisionName(decision), decision.problem, decision.reason,
+      decision.effects, answer.notes, answer.custom, ...decision.options.flatMap(item => [item.label, item.tradeoff])].join(" "));
+    const matches = (!filter.query || searchable.includes(filter.query)) &&
+      (!filter.status || answer.status === filter.status) && (!filter.section || decision.section === filter.section) &&
+      (!filter.stage || decision.stages.includes(filter.stage)) && (!filter.impact || decision.impact === filter.impact) &&
+      (!filter.modified || differs) && (!filter.notes || Boolean(answer.notes.trim()));
+    view.card.hidden = !matches;
+    if (matches) {
+      count++;
+      sectionViews.get(decision.section).visible++;
+    }
+  }
+  for (const section of sectionViews.values()) section.node.hidden = !section.visible;
+  const reviewed = DECISIONS.length - statusCounts.pending;
+  const percent = Math.round(reviewed * 100 / DECISIONS.length);
+  $("progress").max = DECISIONS.length;
+  $("progress").value = reviewed;
+  $("progress-label").textContent = reviewed + " de " + DECISIONS.length + " decisiones revisadas · " + percent + " %";
+  $("counts").textContent = Object.entries(statusCounts).map(([key, value]) => STATUSES[key] + " " + value).join(" · ");
+  $("matches").textContent = count ? count + " decisiones visibles." : "Ninguna decisión coincide con los filtros.";
+  $("limit").value = state.limit;
+  for (const stage of STAGES) {
+    const answer = state.stages[stage.id];
+    const view = stageViews.get(stage.id);
+    view.badge.textContent = STAGE_STATUSES[answer.status] + (answer.selected ? " · Incluida" : "");
+    view.status.value = answer.status;
+    view.selected.checked = answer.selected;
+    syncValue(view.notes, answer.notes);
+  }
+  const scope = scopeResult();
+  const summary = scope.authorized.length ? "Alcance autorizado · " + scope.authorized.map(stage => stage.id).join(", ")
+    : scope.selected.length ? "Alcance sin autorización efectiva." : "Ninguna etapa elegida.";
+  $("scope").replaceChildren(element("li", summary), ...scope.errors.map(message => element("li", "Error · " + message, "error")),
+    ...scope.warnings.map(message => element("li", "Advertencia · " + message, "warning")));
+}
+
+function syncValue(input, value) {
+  if (input.value !== String(value)) input.value = String(value);
+}
+
+function quote(text) {
+  return text.split(/\r?\n/).map(line => "> " + line).join("\n");
+}
+
+function generateMarkdown(mode) {
+  const scope = scopeResult();
+  const lines = [
+    "# Revisión del plan de dibujo y selección",
+    "",
+    "- Plan: `" + PLAN.id + "` versión " + PLAN.version + ".",
+    "- Fuente: `" + PLAN.source + "`.",
+    "- Formulario y plan técnico: `tools/ai/plans/drawing-tools-review.html`.",
+    "- Modalidad: " + (mode === "full" ? "completa" : "resumida") + ".",
+    "",
+    "Respetá únicamente las decisiones aprobadas. Implementá exclusivamente las etapas de «Alcance autorizado». " +
+      "No interpretes recomendaciones pendientes, etapas elegidas o límites como aprobación. " +
+      "Si el alcance figura como vacío o borrador, no implementes funcionalidades.",
+    "",
+    "## Alcance autorizado",
+    "",
+    "- Límite elegido: " + (state.limit || "ninguno") + ".",
+    "- Etapas solicitadas: " + (scope.selected.map(stage => stage.id).join(", ") || "ninguna") + ".",
+    "- Etapas efectivamente autorizadas: " + (scope.authorized.map(stage => stage.id + " · " + stage.title).join("; ") || "ninguna") + "."
+  ];
+  if (scope.errors.length) lines.push("", "**Borrador con bloqueos.**", "", ...scope.errors.map(message => "- " + message));
+  if (scope.warnings.length) lines.push("", "### Advertencias", "", ...scope.warnings.map(message => "- " + message));
+  lines.push("", "## Revisión de etapas", "");
+  const stages = mode === "full" ? STAGES : STAGES.filter(stage => {
+    const answer = state.stages[stage.id];
+    return answer.selected || answer.status !== "pending" || answer.notes.trim();
+  });
+  if (!stages.length) lines.push("Ninguna etapa revisada o seleccionada.");
+  for (const stage of stages) {
+    const answer = state.stages[stage.id];
+    lines.push("- **" + stage.id + " · " + stage.title + "** — " + STAGE_STATUSES[answer.status] + (answer.selected ? " · incluida en la solicitud." : "."));
+    if (answer.notes.trim()) lines.push("", quote(answer.notes), "");
+  }
+  if (mode === "short") {
+    const accepted = DECISIONS.filter(decision => state.decisions[decision.id].status === "recommended");
+    lines.push("", "## Recomendaciones aceptadas explícitamente", "",
+      accepted.length ? accepted.map(item => item.id).join(", ") + "." : "Ninguna.");
+  }
+  lines.push("", "## Decisiones", "");
+  for (const decision of DECISIONS) {
+    const answer = state.decisions[decision.id];
+    if (mode === "short" && answer.status === "recommended" && !answer.notes.trim()) continue;
+    lines.push("### " + decision.id + " · " + decision.title, "",
+      "- Estado: " + STATUSES[answer.status] + ".",
+      "- Valor seleccionado: " + answerLabel(decision, answer) + ".",
+      "- Etapas: " + decision.stages.join(", ") + ".");
+    for (const item of params(decision)) {
+      if (active(item, answer.value)) lines.push("- " + item.label + ": " + (answer.parameters[item.key] ?? "sin valor") + ".");
+    }
+    if (!approved(answer)) lines.push(scope.blockers.has(decision.id)
+      ? "- Bloquea al menos una etapa del alcance solicitado."
+      : "- Puede revisarse fuera del alcance solicitado.");
+    if (answer.value === "custom" && answer.custom.trim()) lines.push("", "Alternativa personalizada:", "", quote(answer.custom));
+    if (answer.notes.trim()) lines.push("", "Observaciones:", "", quote(answer.notes));
+    lines.push("");
+  }
+  if (state.conflicts.length) lines.push("## Importaciones con incompatibilidades", "",
+    "Consultá el informe y el JSON para recuperar las respuestas originales. Una incompatibilidad no constituye aprobación.", "");
+  return lines.join("\n").trimEnd() + "\n";
+}
+
+function presentMarkdown(mode) {
+  const input = $("markdown");
+  if (input.value && input.value !== previewOriginal && !confirm("La previsualización tiene ediciones manuales. ¿Reemplazarla?")) return;
+  previewOriginal = generateMarkdown(mode);
+  input.value = previewOriginal;
+  previewMode = mode;
+  previewStale = false;
+  updatePreview();
+  input.focus();
+}
+
+function download(name, type, contents) {
+  const url = URL.createObjectURL(new Blob([contents], {type}));
+  const anchor = element("a");
+  anchor.href = url;
+  anchor.download = name;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyMarkdown() {
+  if (previewStale) return;
+  const input = $("markdown");
+  try {
+    await navigator.clipboard.writeText(input.value);
+    announce("Markdown copiado.");
+  } catch {
+    input.focus();
+    input.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch { /* La selección queda disponible. */ }
+    announce(copied ? "Markdown copiado." : "Markdown seleccionado. Usá el atajo de copia del navegador.");
+  }
+}
+
+function replaceState(next, report) {
+  previous = structuredClone(exportState());
+  state = next;
+  for (const view of decisionViews.values()) view.feedback.textContent = "";
+  showReport(report);
+  changed();
+}
+
+function loadLocal() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const restored = restoreData(parsed.current);
+      previous = parsed.previous || null;
+      state = restored.next;
+      showReport(restored.report);
+    }
+  } catch {
+    announce("No se pudo recuperar la revisión local. Podés importar un JSON.");
+    $("storage-status").textContent = "La recuperación automática no estuvo disponible.";
+    return;
+  }
+  save();
+}
+
+function init() {
+  PLAN_TEXT.forEach(([title, content], index) => {
+    $("plan-content").append(element("h3", (index + 1) + ". " + title), element("p", content));
+  });
+  option($("filter-status"), "", "Todos");
+  entries($("filter-status"), STATUSES);
+  option($("filter-section"), "", "Todas");
+  option($("filter-stage"), "", "Todas");
+  option($("filter-impact"), "", "Todos");
+  option($("filter-impact"), "Alta", "Alto");
+  option($("filter-impact"), "Media", "Medio");
+  option($("limit"), "", "Sin límite elegido");
+  for (const [id, title] of THEMES) {
+    option($("filter-section"), id, title);
+    const section = element("details", undefined, "panel");
+    section.id = id;
+    section.open = true;
+    const summary = element("summary");
+    summary.append(element("h2", title));
+    const controls = element("div", undefined, "row");
+    controls.append(button("Aceptar pendientes de la sección", () => bulk(id, "accept")),
+      button("Restaurar sección", () => {
+        if (confirm("¿Restaurar las respuestas de esta sección que no tienen cambios ni observaciones?")) bulk(id, "restore");
+      }));
+    section.append(summary, controls);
+    for (const decision of DECISIONS.filter(item => item.section === id)) section.append(mountDecision(decision));
+    $("sections").append(section);
+    sectionViews.set(id, {node: section, visible: 0});
+    link($("index"), title, id);
+    $("index").lastChild.addEventListener("click", clearFilters);
+  }
+  link($("index"), "Etapas y autorización", "stages");
+  link($("index"), "Respuesta para Codex", "responses");
+  for (const stage of STAGES) {
+    option($("filter-stage"), stage.id, stage.id + " · " + stage.title);
+    option($("limit"), stage.id, stage.id + " · " + stage.title);
+    $("stage-list").append(mountStage(stage));
+  }
+  $("search").addEventListener("input", refresh);
+  for (const id of ["filter-status", "filter-section", "filter-stage", "filter-impact", "filter-changed", "filter-notes"]) $(id).addEventListener("change", refresh);
+  $("accept-all").addEventListener("click", () => bulk("", "accept"));
+  $("limit").addEventListener("change", () => { state.limit = $("limit").value; changed(); });
+  $("theme").addEventListener("change", () => { state.theme = $("theme").value; refresh(); save(); });
+  $("full").addEventListener("click", () => presentMarkdown("full"));
+  $("short").addEventListener("click", () => presentMarkdown("short"));
+  $("markdown").addEventListener("input", updatePreview);
+  $("copy").addEventListener("click", copyMarkdown);
+  $("download").addEventListener("click", () => {
+    if (!previewStale) download("drawing-tools-approval.md", "text/markdown;charset=utf-8", $("markdown").value);
+  });
+  $("json").addEventListener("click", () => {
+    download("drawing-tools-review.json", "application/json;charset=utf-8", JSON.stringify(exportState(), null, 2));
+  });
+  $("import").addEventListener("click", () => $("import-file").click());
+  $("import-file").addEventListener("change", async () => {
+    const file = $("import-file").files[0];
+    $("import-file").value = "";
+    if (!file) return;
+    try {
+      const restored = restoreData(JSON.parse(await file.text()));
+      if (!confirm("¿Cargar las respuestas del JSON? Podrás recuperar la revisión actual.")) return;
+      replaceState(restored.next, restored.report);
+      announce(restored.report.length ? "Revisión importada. Consultá el informe de compatibilidad." : "Revisión importada.");
+    } catch (error) {
+      announce("No se pudo importar el JSON. " + error.message);
+    }
+  });
+  $("reset").addEventListener("click", () => {
+    if (!confirm("¿Reiniciar las respuestas? La revisión actual quedará disponible para recuperación.")) return;
+    replaceState({...blank(), theme: state.theme}, []);
+    announce("Revisión reiniciada.");
+  });
+  $("recover").addEventListener("click", () => {
+    if (!previous || !confirm("¿Recuperar la revisión anterior?")) return;
+    try {
+      const restored = restoreData(previous);
+      replaceState(restored.next, restored.report);
+      announce("Revisión anterior recuperada.");
+    } catch (error) {
+      announce("No se pudo recuperar la revisión. " + error.message);
+    }
+  });
+  window.addEventListener("beforeprint", () => {
+    $("print-content").textContent = generateMarkdown("full");
+  });
+  $("print").addEventListener("click", () => window.print());
+  loadLocal();
+  refresh();
+  updatePreview();
+}
+
+init();
+</script>
+</body>
+</html>
